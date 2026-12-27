@@ -1,0 +1,3 @@
+module org.orangena.theme
+singleton OrangenaTokens 1.0 OrangenaTokens.qml
+OrangenaButton 1.0 OrangenaButton.qml

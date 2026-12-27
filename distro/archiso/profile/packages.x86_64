@@ -2,19 +2,49 @@
 base
 linux
 linux-firmware
+mesa
+virtualbox-guest-utils
 
-# Bootloader
+# Bootloader & splash
 grub
 efibootmgr
 dosfstools
+plymouth
 
-# Networking
+# KDE Plasma 6 desktop, settings & apps
+plasma-desktop
+plasma-workspace
+systemsettings
+kinfocenter
+plasma-nm
+plasma-pa
+bluedevil
+powerdevil
+kscreen
+discover
+sddm
+kwin
+kirigami
+qt6-declarative
+breeze
+dolphin
+konsole
+xdg-desktop-portal-kde
+pipewire
+wireplumber
+ttf-inter
+ttf-hack
+
+# Networking & Wi-Fi
 networkmanager
+iwd
+wpa_supplicant
 openssh
 
 # Filesystem tools
 btrfs-progs
 snapper
+grub-btrfs
 
 # System utilities
 vim
@@ -22,6 +52,7 @@ less
 git
 curl
 wget
+python
 
 # Archiso tools
 arch-install-scripts

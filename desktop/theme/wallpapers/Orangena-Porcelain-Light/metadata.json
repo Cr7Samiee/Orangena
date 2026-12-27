@@ -1,0 +1,8 @@
+{
+    "KPlugin": {
+        "Authors": [{ "Name": "Orangena Project" }],
+        "Id": "Orangena-Porcelain-Light",
+        "License": "GPL-3.0-or-later",
+        "Name": "Orangena Porcelain Light"
+    }
+}

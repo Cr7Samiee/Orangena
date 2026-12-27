@@ -1,0 +1,20 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "repo@orangena.local",
+                "Name": "Orangena Project"
+            }
+        ],
+        "Category": "System Information",
+        "Description": "Floating 6-card glass overview dashboard for Orangena",
+        "Icon": "org.orangena.overview",
+        "Id": "org.orangena.overview",
+        "License": "GPL-3.0-or-later",
+        "Name": "Orangena Overview",
+        "Version": "0.1",
+        "Website": "https://github.com/Cr7Samiee/Orangena"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

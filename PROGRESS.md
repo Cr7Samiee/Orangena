@@ -154,6 +154,11 @@
 - [x] UI: System Recovery Center app (first application) (2026-12-27)
   - desktop/apps/orangena-recovery/PKGBUILD — Arch package recipe with polkit
   - desktop/apps/orangena-recovery/src/main.qml — snapshot/rollback UI QML
+- [x] Boot branding: White orbital O logo across all boot stages (2026-12-27)
+  - GRUB bootloader theme with logo (128x128px), orange accents, dark charcoal background
+  - Plymouth boot splash with animated logo (192x192px), orange spinner, fade effects
+  - SDDM login screen logo (120x120px) already coded, logo file now present
+  - Installation scripts and testing tools in distro/
 
 **Exit gate:** All VirtualBox 0.1 acceptance tests pass. Release is labelled a technical preview.
 
@@ -214,7 +219,7 @@ Full test definitions: `tests/virtualbox/README.md`
 - Added `docs/testing.md` with dated Phase 1 results and evidence locations; updated `README.md`, `docs/README.md`, `docs/roadmap.md`, `tests/virtualbox/README.md`, and this tracker.
 - **Phase 1 snapshot/rollback demonstrated (2026-12-27):** Installed Arch Linux on `orangena-test` virtual disk with Btrfs subvolumes (`@`, `@home`, `@snapshots`, `@log`, `@pkg`), UEFI GRUB, kernel `7.3.11-arch1-2`. Snapper config created for root subvolume `@`; baseline snapshot #1 (`baseline-2026-12-27-0942`) created via `snapper --no-dbus -c root create`. `grub-btrfsd` enabled and active; GRUB regenerated with "Arch Linux snapshots" submenu containing the baseline boot entry (`grub-btrfs.cfg` boots from `@snapshots/1/snapshot` with `rootflags=subvol=@snapshots/1/snapshot`). Snapper and rollback tooling verified working — ready for user to reboot and test snapshot boot from GRUB menu, or use `snapper rollback` for permanent rollback.
 
-### 2026-12-27 — Phase 2 + UI Work
+### 2026-12-27 — Phase 2 + UI Work + Boot Branding
 
 - **Phase 2 milestone reached:** Orangena 0.1 technical preview media built and validated.
   - Built `orangena-0.1-x86_64.iso` (941 MB) on `orangena-builder` via `mkarchiso` with custom Archiso profile (`distro/archiso/profile/`).
@@ -233,6 +238,15 @@ Full test definitions: `tests/virtualbox/README.md`
   - `desktop/plasmoids/orangena-island/` — Dynamic Island-style top pill QML with AI/media/network/battery status.
   - `desktop/apps/orangena-recovery/PKGBUILD` + `src/main.qml` — Recovery Center app with snapper rollback UI, polkit policy, .desktop file.
 - **Repository packages:** `orangena-keyring`, `orangena-branding`, `orangena-plasma-theme`, `orangena-base-config` all built, signed with GPG key `61E823441800C759EBB6E31086992CEF6949DFDA`, added to `[orangena]` repository.
+- **Boot branding completed (2026-12-27):**
+  - **White orbital O logo** implemented across all boot/login stages.
+  - **GRUB theme:** Dark charcoal background (#1A1A1E), white logo (128x128px), orange menu highlights, clean typography. Files in `distro/grub/orangena-theme/` with theme.txt, logo.png, background, menu graphics.
+  - **Plymouth splash:** Animated boot with white logo (192x192px), "Orangena" wordmark, rotating orange spinner (8-dot circle animation), password dialog for encryption. Files in `distro/plymouth/orangena/` with .plymouth, .script, multiple logo sizes (64-256px), spinner/dot/lock graphics.
+  - **SDDM login:** White logo (120x120px) copied to `desktop/sddm/logo-white.png`; main.qml already coded with logo placement.
+  - **Installation:** `distro/install-boot-branding.sh` — automated installer for all three themes (GRUB, Plymouth, SDDM) with backup, config updates, initramfs rebuild, and reboot prompt. Script detects distro (Arch/Debian/Fedora) and uses appropriate tools (mkinitcpio/update-initramfs/dracut).
+  - **Testing:** `distro/test-boot-branding.sh` — verification script checks all files, configs, and settings; reports errors/warnings; includes test mode instructions for Plymouth/SDDM preview.
+  - **Documentation:** `distro/BOOT_BRANDING_INSTALL.md` — comprehensive guide covering installation, testing, troubleshooting, file structure, and color reference. Individual READMEs in `distro/grub/` and `distro/plymouth/`.
+  - All logos generated from `branding/reference/icon-mark-white.png` (1024x1024, 546KB) and resized appropriately using Python PIL.
 
 ## Handoff / resume notes
 

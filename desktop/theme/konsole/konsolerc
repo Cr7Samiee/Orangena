@@ -1,0 +1,13 @@
+[Desktop Entry]
+DefaultProfile=Orangena.profile
+
+[KonsoleWindow]
+ShowMenuBarByDefault=false
+
+[TabBar]
+ExpandTabWidth=false
+NewTabButton=true
+TabBarPosition=Top
+TabBarVisibility=AlwaysShowTabBar
+UseUserStyleSheet=true
+UserStyleSheetFile=/usr/share/konsole/konsole-custom.css

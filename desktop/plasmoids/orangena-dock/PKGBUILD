@@ -1,0 +1,16 @@
+# Maintainer: Orangena Project <repo@orangena.local>
+pkgname=orangena-plasmoid-dock
+pkgver=0.1
+pkgrel=1
+pkgdesc="Orangena floating bottom dock for KDE Plasma 6"
+arch=('any')
+url="https://github.com/Cr7Samiee/Orangena"
+license=('GPL-3.0-or-later')
+depends=('plasma-desktop')
+
+package() {
+    local dest="$pkgdir/usr/share/plasma/plasmoids/org.orangena.dock"
+    install -Dm644 "$startdir/metadata.desktop" "$dest/metadata.desktop"
+    install -Dm644 "$startdir/metadata.json" "$dest/metadata.json"
+    install -Dm644 "$startdir/contents/ui/main.qml" "$dest/contents/ui/main.qml"
+}

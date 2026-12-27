@@ -1,0 +1,16 @@
+# Maintainer: Orangena Project <repo@orangena.local>
+pkgname=orangena-sddm
+pkgver=0.1
+pkgrel=2
+pkgdesc="Orangena SDDM login theme with white orbital O boot mark"
+arch=('any')
+url="https://github.com/Cr7Samiee/Orangena"
+license=('GPL-3.0-or-later')
+depends=('sddm' 'qt6-declarative')
+
+package() {
+    local dest="$pkgdir/usr/share/sddm/themes/orangena"
+    install -Dm644 "$startdir/theme.conf" "$dest/theme.conf"
+    install -Dm644 "$startdir/main.qml" "$dest/main.qml"
+    install -Dm644 "$startdir/logo-white.png" "$dest/logo-white.png"
+}

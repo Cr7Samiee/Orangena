@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Orangena AI Assistant
+Comment=Local-first privacy-respecting assistant for Orangena
+Exec=orangena-assistant
+Icon=org.orangena.ai
+Terminal=false
+Type=Application
+Categories=System;Utility;

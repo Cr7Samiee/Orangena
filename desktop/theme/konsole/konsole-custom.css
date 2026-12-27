@@ -1,0 +1,35 @@
+/* Orangena Konsole Tab & Button Styling
+ * Design reference: branding/reference/ui/terminal.png
+ * Active session tab uses solid orange (#FF8C00) pill with dark charcoal text.
+ */
+
+QTabBar::tab {
+    background-color: #2A2A2E;
+    color: #B8AFA5;
+    border-radius: 10px;
+    padding: 5px 14px;
+    margin: 4px 3px;
+}
+
+QTabBar::tab:hover {
+    background-color: #35353B;
+    color: #F5F1EA;
+}
+
+QTabBar::tab:selected {
+    background-color: #FF8C00;
+    color: #1A1A1E;
+    font-weight: 600;
+}
+
+QToolButton {
+    background-color: #2A2A2E;
+    color: #FF8C00;
+    border-radius: 8px;
+    padding: 4px;
+}
+
+QToolButton:hover {
+    background-color: #FF8C00;
+    color: #1A1A1E;
+}

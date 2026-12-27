@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="72" height="18" viewBox="0 0 72 18">
+  <g id="active-center"><circle cx="9" cy="9" r="6" fill="#FFBD2E"/></g>
+  <g id="hover-center"><circle cx="27" cy="9" r="6.5" fill="#FFD05B"/></g>
+  <g id="pressed-center"><circle cx="45" cy="9" r="6" fill="#D99B1E"/></g>
+  <g id="inactive-center"><circle cx="63" cy="9" r="6" fill="#3A3A40"/></g>
+</svg>

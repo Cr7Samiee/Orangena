@@ -1,0 +1,16 @@
+# Maintainer: Orangena Project <repo@orangena.local>
+pkgname=orangena-assistant
+pkgver=0.1
+pkgrel=1
+pkgdesc="Orangena AI Assistant — local-first UI shell and policy engine"
+arch=('any')
+url="https://github.com/Cr7Samiee/Orangena"
+license=('GPL-3.0-or-later')
+depends=('qt6-declarative' 'kirigami' 'python' 'polkit')
+
+package() {
+    install -Dm755 "$startdir/bin/orangena-assistant" "$pkgdir/usr/bin/orangena-assistant"
+    install -Dm644 "$startdir/src/main.qml" "$pkgdir/usr/share/orangena/assistant/main.qml"
+    install -Dm755 "$startdir/src/assistant_backend.py" "$pkgdir/usr/share/orangena/assistant/assistant_backend.py"
+    install -Dm644 "$startdir/orangena-assistant.desktop" "$pkgdir/usr/share/applications/orangena-assistant.desktop"
+}

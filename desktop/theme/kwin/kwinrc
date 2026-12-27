@@ -1,0 +1,7 @@
+[org.kde.kdecoration2]
+BorderSize=None
+ButtonsOnLeft=XIA
+ButtonsOnRight=
+CustomButtonPositions=true
+PluginName=org.kde.kwin.aurorae.v2
+theme=__aurorae__svg__Orangena

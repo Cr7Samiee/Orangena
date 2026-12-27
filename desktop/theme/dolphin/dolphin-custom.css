@@ -1,0 +1,109 @@
+/* Orangena Dolphin File Manager Theme (Qt Stylesheet)
+ * Design reference: branding/reference/ui/file-explorer.png
+ * Dark charcoal surfaces (#1A1A1E / #232328) with orange (#FF8C00) buttons and selection.
+ */
+
+QMainWindow, DolphinMainWindow {
+    background-color: #1A1A1E;
+    color: #F5F1EA;
+}
+
+QToolBar {
+    background-color: #1A1A1E;
+    border: none;
+    border-bottom: 1px solid #2A2A2E;
+    spacing: 6px;
+    padding: 6px 10px;
+}
+
+/* Toolbar & View-mode buttons in Orange Theme */
+QToolButton {
+    background-color: #2A2A2E;
+    color: #F5F1EA;
+    border: 1px solid #33FFFFFF;
+    border-radius: 8px;
+    padding: 6px 10px;
+}
+
+QToolButton:hover {
+    background-color: #35353B;
+    border-color: #FF8C00;
+}
+
+QToolButton:checked, QToolButton:pressed {
+    background-color: #FF8C00;
+    color: #1A1A1E;
+    border-color: #FF8C00;
+    font-weight: 600;
+}
+
+/* Places / Devices Sidebar */
+QDockWidget, QListView#placesView, KItemListView {
+    background-color: #18181C;
+    color: #F5F1EA;
+    border: none;
+}
+
+QListView::item {
+    border-radius: 8px;
+    padding: 6px 10px;
+    margin: 2px 6px;
+}
+
+QListView::item:hover {
+    background-color: #2A2A2E;
+}
+
+QListView::item:selected {
+    background-color: #2A1D12;
+    color: #FFB347;
+    border: 1px solid #FF8C00;
+}
+
+/* File Cards / View Area */
+DolphinViewContainer, QAbstractItemView {
+    background-color: #1A1A1E;
+    color: #F5F1EA;
+    selection-background-color: #2A1D12;
+    selection-color: #FFB347;
+    outline: none;
+}
+
+/* Filter / Search Bar */
+QLineEdit {
+    background-color: #232328;
+    color: #F5F1EA;
+    border: 1px solid #33FFFFFF;
+    border-radius: 10px;
+    padding: 5px 12px;
+}
+
+QLineEdit:focus {
+    border: 1px solid #FF8C00;
+}
+
+/* Status Bar */
+QStatusBar {
+    background-color: #1A1A1E;
+    color: #FFB347;
+    border-top: 1px solid #2A2A2E;
+    padding: 4px 10px;
+}
+
+/* Standard PushButtons */
+QPushButton {
+    background-color: #FF8C00;
+    color: #1A1A1E;
+    border: none;
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-weight: 600;
+}
+
+QPushButton:hover {
+    background-color: #FFA333;
+}
+
+QPushButton:pressed {
+    background-color: #E07600;
+}

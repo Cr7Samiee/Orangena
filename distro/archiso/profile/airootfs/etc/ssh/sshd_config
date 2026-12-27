@@ -1,0 +1,30 @@
+# Orangena ISO sshd configuration
+Port 22
+AddressFamily any
+ListenAddress 0.0.0.0
+ListenAddress ::
+
+HostKey /etc/ssh/ssh_host_rsa_key
+HostKey /etc/ssh/ssh_host_ed25519-key
+
+SyslogFacility AUTH
+LogLevel INFO
+
+AuthenticationMethods publickey
+PubkeyAuthentication yes
+
+PermitRootLogin yes
+PasswordAuthentication no
+PermitEmptyPasswords no
+
+ChallengeResponseAuthentication no
+UsePAM yes
+
+X11Forwarding no
+PrintMotd no
+
+ClientAliveInterval 60
+ClientAliveCountMax 3
+
+AcceptEnv LANG LC_*
+Subsystem sftp /usr/lib/ssh/sftp-server

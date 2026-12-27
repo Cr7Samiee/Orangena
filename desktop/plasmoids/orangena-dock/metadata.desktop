@@ -1,0 +1,15 @@
+[Desktop Entry]
+Name=Orangena Dock
+Comment=Floating orange-on-charcoal application dock for Orangena
+Icon=org.orangena.dock
+Type=Service
+X-KDE-ServiceTypes=Plasma/Applet
+X-Plasma-API=declarativeappletscript
+X-Plasma-MainScript=ui/main.qml
+X-KDE-PluginInfo-Author=Orangena Project
+X-KDE-PluginInfo-Email=repo@orangena.local
+X-KDE-PluginInfo-Name=org.orangena.dock
+X-KDE-PluginInfo-Version=0.1
+X-KDE-PluginInfo-Category=Windows and Tasks
+X-KDE-PluginInfo-Website=https://github.com/Cr7Samiee/Orangena
+X-KDE-PluginInfo-License=GPL-3.0-or-later

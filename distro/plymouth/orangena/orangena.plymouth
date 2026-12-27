@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Orangena
+Description=Orangena boot splash with white orbital O logo and orange spinner
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/orangena
+ScriptFile=/usr/share/plymouth/themes/orangena/orangena.script

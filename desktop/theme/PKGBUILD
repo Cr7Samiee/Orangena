@@ -1,0 +1,52 @@
+# Maintainer: Orangena Project <repo@orangena.local>
+pkgname=orangena-theme
+pkgver=0.1
+pkgrel=1
+pkgdesc="Orangena orange-on-charcoal Plasma 6 global theme, Dolphin, Konsole, and QML tokens"
+arch=('any')
+url="https://github.com/Cr7Samiee/Orangena"
+license=('GPL-3.0-or-later')
+depends=('plasma-desktop')
+
+package() {
+    local lnf="$pkgdir/usr/share/plasma/look-and-feel/org.orangena.theme"
+    install -Dm644 "$startdir/metadata.desktop" "$lnf/metadata.desktop"
+    install -Dm644 "$startdir/plasma-layout.js" "$lnf/contents/layouts/org.kde.plasma.desktop-layout.js"
+    install -Dm644 "$startdir/colors/orangena.colors" "$pkgdir/usr/share/color-schemes/orangena.colors"
+
+    # Shared QML design tokens and orange button component
+    install -Dm644 "$startdir/qml/qmldir" "$pkgdir/usr/lib/qt6/qml/org/orangena/theme/qmldir"
+    install -Dm644 "$startdir/qml/OrangenaTokens.qml" "$pkgdir/usr/lib/qt6/qml/org/orangena/theme/OrangenaTokens.qml"
+    install -Dm644 "$startdir/qml/OrangenaButton.qml" "$pkgdir/usr/lib/qt6/qml/org/orangena/theme/OrangenaButton.qml"
+
+    # Konsole theme
+    install -Dm644 "$startdir/konsole/Orangena.profile" "$pkgdir/usr/share/konsole/Orangena.profile"
+    install -Dm644 "$startdir/konsole/OrangenaTerminal.colorscheme" "$pkgdir/usr/share/konsole/OrangenaTerminal.colorscheme"
+    install -Dm644 "$startdir/konsole/konsole-custom.css" "$pkgdir/usr/share/konsole/konsole-custom.css"
+    install -Dm755 "$startdir/konsole/orangena-fetch.sh" "$pkgdir/usr/share/konsole/orangena-fetch.sh"
+    install -Dm644 "$startdir/konsole/orangena-shell.rc" "$pkgdir/usr/share/konsole/orangena-shell.rc"
+
+    # Dolphin stylesheet
+    install -Dm644 "$startdir/dolphin/dolphin-custom.css" "$pkgdir/usr/share/orangena/theme/dolphin-custom.css"
+
+    # KWin Mac-style 3-dot Aurorae window decoration
+    local aur="$pkgdir/usr/share/aurorae/themes/Orangena"
+    install -Dm644 "$startdir/kwin/aurorae/Orangena/metadata.desktop" "$aur/metadata.desktop"
+    install -Dm644 "$startdir/kwin/aurorae/Orangena/Orangenarc" "$aur/Orangenarc"
+    for svg in decoration close minimize maximize restore; do
+        install -Dm644 "$startdir/kwin/aurorae/Orangena/${svg}.svg" "$aur/${svg}.svg"
+    done
+
+    # Wallpapers (default + full collection for Plasma Settings)
+    install -Dm644 "$startdir/wallpaper/metadata.desktop" "$pkgdir/usr/share/wallpapers/Orangena/metadata.desktop"
+    if [ -f "$startdir/wallpaper/contents/images/1920x1080.png" ]; then
+        install -Dm644 "$startdir/wallpaper/contents/images/1920x1080.png" \
+            "$pkgdir/usr/share/wallpapers/Orangena/contents/images/1920x1080.png"
+    fi
+    for wp in Orangena-Amber-Dunes Orangena-Obsidian-Waves Orangena-Porcelain-Light Orangena-Solar-Rings; do
+        install -Dm644 "$startdir/wallpapers/$wp/metadata.json" \
+            "$pkgdir/usr/share/wallpapers/$wp/metadata.json"
+        install -Dm644 "$startdir/wallpapers/$wp/contents/images/1920x1080.jpeg" \
+            "$pkgdir/usr/share/wallpapers/$wp/contents/images/1920x1080.jpeg"
+    done
+}

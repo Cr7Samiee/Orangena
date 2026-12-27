@@ -1,0 +1,8 @@
+{
+    "KPlugin": {
+        "Authors": [{ "Name": "Orangena Project" }],
+        "Id": "Orangena-Obsidian-Waves",
+        "License": "GPL-3.0-or-later",
+        "Name": "Orangena Obsidian Waves"
+    }
+}

@@ -1,0 +1,15 @@
+# Orangena Shell RC for Konsole
+# Sources user ~/.bashrc, displays compact Orangena system banner, and sets orange '>' prompt.
+
+if [ -f "$HOME/.bashrc" ]; then
+    # shellcheck disable=SC1091
+    source "$HOME/.bashrc"
+fi
+
+if [ -x /usr/share/konsole/orangena-fetch.sh ]; then
+    /usr/share/konsole/orangena-fetch.sh
+elif [ -x "$HOME/.local/share/konsole/orangena-fetch.sh" ]; then
+    "$HOME/.local/share/konsole/orangena-fetch.sh"
+fi
+
+PS1='\[\e[38;5;208m\]>\[\e[0m\] \[\e[38;5;214m\]\w\[\e[0m\] \[\e[38;5;208m\]›\[\e[0m\] '
