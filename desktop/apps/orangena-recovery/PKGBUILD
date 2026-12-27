@@ -1,0 +1,51 @@
+# Maintainer: Orangena Project <repo@orangena.local>
+pkgname=orangena-recovery
+pkgver=0.1
+pkgrel=1
+pkgdesc="Orangena System Recovery Center — snapshot, rollback, and repair workflows"
+arch=('any')
+url="https://github.com/Cr7Samiee/Orangena"
+license=('GPL')
+depends=('qt6-base' 'kirigami2' 'snapper' 'grub-btrfs' 'polkit')
+makedepends=('extra-cmake-modules' 'qt6-tools')
+source=("main.qml")
+sha256sums=('SKIP')
+
+package() {
+    install -d "${pkgdir}/usr/share/orangena/recovery"
+    install -Dm644 "${srcdir}/main.qml" "${pkgdir}/usr/share/orangena/recovery/main.qml"
+
+    # .desktop file for application menu
+    install -d "${pkgdir}/usr/share/applications"
+    cat > "${pkgdir}/usr/share/applications/org.orangena.recovery.desktop" << 'DESKTOP_EOF'
+[Desktop Entry]
+Name=Orangena Recovery Center
+Comment=Snapshot, rollback, and system repair
+Icon=org.orangena.recovery
+Type=Application
+Categories=System;Settings;
+Exec=qml6 /usr/share/orangena/recovery/main.qml
+X-KDE-PluginInfo-Author=Orangena Project
+X-KDE-PluginInfo-Email=repo@orangena.local
+X-KDE-PluginInfo-Name=org.orangena.recovery
+X-KDE-PluginInfo-Version=0.1
+X-KDE-PluginInfo-License=GPL
+DESKTOP_EOF
+
+    # polkit action for privileged rollback
+    install -d "${pkgdir}/usr/share/polkit-1/actions"
+    cat > "${pkgdir}/usr/share/polkit-actions/org.orangena.recovery.policy" << 'POLKIT_EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<policyconfig>
+  <action id="org.orangena.recovery.rollback">
+    <description>Restore system to a previous snapshot</description>
+    <message>Authentication is required to restore the system to a previous snapshot.</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+  </action>
+</policyconfig>
+POLKIT_EOF
+}

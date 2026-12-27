@@ -1,0 +1,15 @@
+[Desktop Entry]
+Name=Orangena Island
+Comment=Dynamic Island-style top status pill
+Icon=org.orangena.island
+Type=Service
+X-Plasma-API=declarativeappletscript
+X-Plasma-MainScript=ui/main.qml
+X-Plasma-DefaultSize=600,60
+X-KDE-PluginInfo-Author=Orangena Project
+X-KDE-PluginInfo-Email=repo@orangena.local
+X-KDE-PluginInfo-Name=org.orangena.island
+X-KDE-PluginInfo-Version=0.1
+X-KDE-PluginInfo-Website=https://github.com/Cr7Samiee/Orangena
+X-KDE-PluginInfo-License=GPL
+X-Plasma-ContainmentTypes=Panel

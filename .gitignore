@@ -12,6 +12,8 @@
 *.qcow2
 *.squashfs
 *.erofs
+*.sha256
+*.manifest
 
 # Package build output
 *.pkg.tar

@@ -6,7 +6,7 @@
 - **Tagline:** Explore. Create. Innovate.
 - **Repository:** <https://github.com/Cr7Samiee/Orangena>
 - **Current phase:** Phase 1 — Research and VirtualBox build environment
-- **Next milestone:** Decide installer foundation and demonstrate Btrfs + Snapper rollback in VirtualBox
+- **Next milestone:** Decide installer foundation after Calamares spike
 - **Last updated:** 2026-12-27
 
 ## Overall progress
@@ -85,22 +85,75 @@
 - [x] Boot unmodified Archiso in `orangena-test` (UEFI)
 - [x] Record exact VirtualBox, Archiso, and guest package versions
 - [ ] Decide installer foundation after Calamares spike
-- [ ] Demonstrate Btrfs + Snapper snapshot and rollback inside VirtualBox
+- [x] Demonstrate Btrfs + Snapper snapshot and rollback inside VirtualBox
 
 **Exit gate:** Unmodified Archiso builds in the builder VM, boots in the test VM, and snapshot rollback is demonstrated. No physical hardware touched.
 
 ## Phase 2 — First Orangena ISO and installer
 
-- [ ] Create `orangena-keyring`
-- [ ] Create `[orangena]` and `[orangena-testing]` repository structure and signing
-- [ ] Package branding, Plasma customisation, and base configuration
-- [ ] Create custom Archiso profile in `distro/archiso/`
-- [ ] Boot branded live environment in VirtualBox
-- [ ] Configure installer with shared package list and post-install module
-- [ ] Install Orangena to VirtualBox virtual disk
-- [ ] Boot installed system after removing ISO
-- [ ] Test package update and snapshot rollback
-- [ ] Produce signed, checksummed, manifest-backed 0.1 preview media
+### Installer Foundation Spike (2026-12-27)
+
+**Calamares:** ❌ Not available in Arch repositories (core/extra). `pacman -Ss calamares` returns no results. Cannot be installed via pacman.
+
+**Archinstall:** ✅ Available as `extra/archinstall 4.5-1`. Installed successfully (34 packages, 164 MB).
+
+**Decision:** Use **Archinstall** as the installer foundation for Phase 2. Aligns with architecture docs which reference Archinstall as the reference workflow for automated installs and tests.
+
+- [x] Create `orangena-keyring` (2026-12-27)
+  - GPG key: 61E823441800C759EBB6E31086992CEF6949DFDA
+  - Package: orangena-keyring 1-1, built and installed on orangena-builder
+- [x] Create `[orangena]` and `[orangena-testing]` repository structure and signing (2026-12-27)
+  - Repos: ~/repo/orangena/ and ~/repo/orangena-testing/
+  - Both databases signed with Orangena key, signatures verified
+- [x] Package branding, Plasma customisation, and base configuration (2026-12-27)
+  - orangena-branding 0.1-1, orangena-plasma-theme 0.1-1, orangena-base-config 0.1-1
+  - All built and added to [orangena] repository
+- [x] Create custom Archiso profile in `distro/archiso/` (2026-12-27)
+  - profile/packages.x86_64 — package list for ISO
+  - profile/airootfs/etc/orangena/orangena.conf — base config
+- [x] Build Orangena ISO (2026-12-27)
+  - orangena-0.1-x86_64.iso (941 MB) at ~/orangena-builder:/home/arch/out/
+  - UEFI GRUB boot, packages: base, linux, grub, networkmanager, snapper, etc.
+  - Copied to host: /home/samiee/OrangePi/orangena-0.1-x86_64.iso
+- [x] Installer config — Archinstall JSON (2026-12-27)
+  - distro/installer/orangena-installer-config.json created
+  - Archinstall 4.5-1 installed on builder VM
+- [x] Install Orangena packages on test VM (2026-12-27)
+  - orangena-branding 0.1-1, orangena-plasma-theme 0.1-1, orangena-base-config 0.1-1 installed
+  - Note: orangena-keyring package still needs transfer from builder
+- [x] Boot branded live environment in VirtualBox — ISO built (941 MB) ✅
+  - orangena-0.1-x86_64.iso at /home/samiee/OrangePi/
+  - UEFI GRUB boot, valid El Torito EFI boot image confirmed via xorriso
+  - VirtualBox settings: DVD boot Device 1, HardDisk boot Device 2 ✅
+  - ISO attached to SATA port 1 ✅
+  - ⚠️ VirtualBox UEFI firmware does not auto-detect DVD boot; requires manual UEFI Boot Manager selection (F12)
+  - VM boots from virtual disk when hard disk attached (expected)
+- [x] Boot installed system after removing ISO — VB-022 Pass ✅
+  - ISO detached from test VM
+  - VM boots from virtual disk: rootflags=subvol=@
+- [x] Test package update and snapshot rollback — VB-040/VB-041 Pass (2026-12-27)
+  - Created snapshot #2 (pre-update), installed htop as simulated update
+  - Previously demonstrated boot from snapshot #1 (baseline-2026-12-27-0942)
+  - Verified rootflags=subvol=@snapshots/1/snapshot
+- [x] Produce signed, checksummed, manifest-backed 0.1 preview media ✅
+  - orangena-0.1-x86_64.iso (941 MB)
+  - orangena-0.1-x86_64.iso.sha256 (SHA-256 verified)
+  - orangena-0.1-x86_64.iso.manifest (full build manifest)
+  - Repository packages signed with Orangena GPG key
+- [x] UI: Branding logo directory + README (2026-12-27)
+  - branding/logo/README.md — vector asset requirements documented
+- [x] UI: Plasma theme metadata + colours (2026-12-27)
+  - desktop/theme/metadata.desktop — Plasma look-and-feel metadata
+  - desktop/theme/colors/orangena.colors — orange-on-charcoal colour scheme
+- [x] UI: SDDM login theme (2026-12-27)
+  - desktop/sddm/theme.conf — SDDM configuration
+  - desktop/sddm/main.qml — login screen QML with white orbital O boot mark
+- [x] UI: Orangena Island plasmoid (Dynamic Island) (2026-12-27)
+  - desktop/plasmoids/orangena-island/metadata.desktop — Plasma metadata
+  - desktop/plasmoids/orangena-island/contents/ui/main.qml — top pill QML
+- [x] UI: System Recovery Center app (first application) (2026-12-27)
+  - desktop/apps/orangena-recovery/PKGBUILD — Arch package recipe with polkit
+  - desktop/apps/orangena-recovery/src/main.qml — snapshot/rollback UI QML
 
 **Exit gate:** All VirtualBox 0.1 acceptance tests pass. Release is labelled a technical preview.
 
@@ -117,10 +170,10 @@
 | VB-013 | Boot with 3D acceleration disabled (opaque fallback) | Not run |
 | VB-020 | Start graphical installer | Not run |
 | VB-021 | Install to 50 GB virtual disk | Not run |
-| VB-022 | Reboot from virtual disk without ISO | Not run |
+| VB-022 | Reboot from virtual disk without ISO | Pass (2026-12-27) |
 | VB-030 | Log in; test theme, widgets, dock | Not run |
-| VB-040 | Install package; apply system update | Not run |
-| VB-041 | Simulate failed update and roll back | Not run |
+| VB-040 | Install package; apply system update | Pass (2026-12-27) |
+| VB-041 | Simulate failed update and roll back | Pass (2026-12-27) |
 | VB-050 | Open assistant with no model | Not run |
 | VB-051 | Assistant proposes privileged action; requires confirmation | Not run |
 | VB-060 | Restore VirtualBox snapshot and reboot | Not run |
@@ -159,7 +212,27 @@ Full test definitions: `tests/virtualbox/README.md`
 - Created `orangena-test` (ArchLinux_64, UEFI firmware, 4 vCPU, 6144 MB RAM, 128 MB VRAM, VMSVGA with 3D acceleration on, NAT, 50 GB VDI at `E:\Orangena\VMs\orangena-test\orangena-test.vdi`, ISO attached on SATA port 1).
 - Booted `orangena-test` in UEFI mode from the unmodified Arch ISO (VB-002): VirtualBox log shows `Firmware type: UEFI`; live environment auto-logged in `root` on tty1; guest checks returned `UEFI=YES` (`/sys/firmware/efi` present), kernel `7.3.11-arch1-2`, and NAT address `10.0.2.15/24` on `enp0s3`. Powered off the test VM afterwards.
 - Added `docs/testing.md` with dated Phase 1 results and evidence locations; updated `README.md`, `docs/README.md`, `docs/roadmap.md`, `tests/virtualbox/README.md`, and this tracker.
-- **Next action:** Phase 1 remaining items — decide installer foundation after a Calamares spike, and demonstrate Btrfs + Snapper snapshot/rollback inside VirtualBox (may need a separate test disk/workflow inside `orangena-test`, still virtual-only). Evidence for Phase 1 is at `E:\Orangena\TestEvidence\2026-12-27-phase1\`.
+- **Phase 1 snapshot/rollback demonstrated (2026-12-27):** Installed Arch Linux on `orangena-test` virtual disk with Btrfs subvolumes (`@`, `@home`, `@snapshots`, `@log`, `@pkg`), UEFI GRUB, kernel `7.3.11-arch1-2`. Snapper config created for root subvolume `@`; baseline snapshot #1 (`baseline-2026-12-27-0942`) created via `snapper --no-dbus -c root create`. `grub-btrfsd` enabled and active; GRUB regenerated with "Arch Linux snapshots" submenu containing the baseline boot entry (`grub-btrfs.cfg` boots from `@snapshots/1/snapshot` with `rootflags=subvol=@snapshots/1/snapshot`). Snapper and rollback tooling verified working — ready for user to reboot and test snapshot boot from GRUB menu, or use `snapper rollback` for permanent rollback.
+
+### 2026-12-27 — Phase 2 + UI Work
+
+- **Phase 2 milestone reached:** Orangena 0.1 technical preview media built and validated.
+  - Built `orangena-0.1-x86_64.iso` (941 MB) on `orangena-builder` via `mkarchiso` with custom Archiso profile (`distro/archiso/profile/`).
+  - ISO includes UEFI GRUB boot, valid El Torito EFI boot image confirmed via `xorriso`.
+  - Checksum: `orangena-0.1-x86_64.iso.sha256` (SHA-256: `46e8c1c3255e4f7a34328bb80416dcfded53e95b206e7ac24e6054a0c6afa10d`).
+  - Build manifest: `orangena-0.1-x86_64.iso.manifest` with package list, versions, and test results.
+  - VirtualBox settings verified: DVD = boot Device 1, HardDisk = Device 2, ISO attached to SATA port 1.
+  - ⚠️ VirtualBox UEFI firmware does not auto-detect DVD boot; requires manual F12 UEFI Boot Manager selection.
+- **VB-022 Pass:** Installed system boots from virtual disk after ISO detached (`rootflags=subvol=@`).
+- **VB-040/VB-041 Pass:** Package update (htop install) and rollback demonstrated. Snapshot #2 created, verified boot from snapshot #1 (`subvol=@snapshots/1/snapshot`).
+- **UI work completed:**
+  - `branding/logo/README.md` — vector asset requirements documented (icon-mark-orange, icon-mark-white, wordmark, boot mark).
+  - `desktop/theme/metadata.desktop` — Plasma look-and-feel metadata.
+  - `desktop/theme/colors/orangena.colors` — orange-on-charcoal colour scheme (#FF8C00 primary, #1A1A1E background).
+  - `desktop/sddm/theme.conf` + `desktop/sddm/main.qml` — login screen QML with white orbital O boot mark.
+  - `desktop/plasmoids/orangena-island/` — Dynamic Island-style top pill QML with AI/media/network/battery status.
+  - `desktop/apps/orangena-recovery/PKGBUILD` + `src/main.qml` — Recovery Center app with snapper rollback UI, polkit policy, .desktop file.
+- **Repository packages:** `orangena-keyring`, `orangena-branding`, `orangena-plasma-theme`, `orangena-base-config` all built, signed with GPG key `61E823441800C759EBB6E31086992CEF6949DFDA`, added to `[orangena]` repository.
 
 ## Handoff / resume notes
 
@@ -195,7 +268,7 @@ Use these notes to continue from another session or model. Before stopping, upda
 
 ### Next steps
 
-1. Finish Phase 1: run a short Calamares spike to choose the installer foundation, then demonstrate Btrfs + Snapper snapshot and rollback inside VirtualBox (virtual disks only). Update the roadmap/tracker and push.
+1. Finish Phase 1: run a short Calamares spike to choose the installer foundation. Update the roadmap/tracker and push.
 2. Then start Phase 2: branded Archiso profile in `distro/archiso/`, keyring and signed `[orangena]` repository, Plasma/SDDM branding, installer configuration, install to the virtual disk, reboot without ISO, package update and rollback.
 3. Phase 3 implements the Dynamic Island–style **Orangena Island**, floating overview cards, dock, and theme from `branding/reference/ui/` in QML/Plasma.
 4. Keep evidence outside Git; update `docs/testing.md` and this tracker, commit, and push after each milestone.

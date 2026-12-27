@@ -1,0 +1,28 @@
+# Base system
+base
+linux
+linux-firmware
+
+# Bootloader
+grub
+efibootmgr
+dosfstools
+
+# Networking
+networkmanager
+openssh
+
+# Filesystem tools
+btrfs-progs
+snapper
+
+# System utilities
+vim
+less
+git
+curl
+wget
+
+# Archiso tools
+arch-install-scripts
+reflector

@@ -1,0 +1,77 @@
+{
+  "disc": [
+    {
+      "device": "/dev/sda",
+      "wipe_table": true,
+      "pttype": "gpt",
+      "partitions": [
+        {
+          "size": 1024,
+          "filesystem": "fat32",
+          "fstype": "EFI System",
+          "mountpoint": "/efi",
+          "encrypt": null
+        },
+        {
+          "size": 0,
+          "filesystem": "btrfs",
+          "fstype": "Linux filesystem",
+          "mountpoint": "/",
+          "encrypt": null
+        }
+      ]
+    }
+  ],
+  "bootloader": "grub",
+  "target": "/dev/sda",
+  "hostname": "orangena",
+  "rootpw": "",
+  "locale": "en_US.UTF-8",
+  "keyboard": "us",
+  "timezone": "UTC",
+  "mirror": "https://mirror.rackspace.com/archlinux/$repo/os/$arch",
+  "users": [
+    {
+      "username": "orangena",
+      "password": "",
+      "shell": "/bin/bash",
+      "groups": ["wheel"],
+      "sudo": true
+    }
+  ],
+  "kernels": ["linux"],
+  "extra_packages": [
+    "base",
+    "base-devel",
+    "btrfs-progs",
+    "snapper",
+    "grub-btrfs",
+    "networkmanager",
+    "openssh",
+    "vim",
+    "less",
+    "git",
+    "curl",
+    "wget",
+    "reflector"
+  ],
+  "services": [
+    "NetworkManager",
+    "sshd",
+    "grub-btrfsd",
+    "snapper-timeline",
+    "snapper-cleanup"
+  ],
+  "profile": "minimal",
+  "enable_network": true,
+  "cfg_pacman_use_mirrorlist": true,
+  "cfg_pacman_parallel_downloads": true,
+  "cfg_mkinitcpio_conf": "MODULES=(btrfs)",
+  "custom_commands": [
+    "mkdir -p /etc/snapper/configs",
+    "snapper -c root create-config /",
+    "systemctl enable grub-btrfs.path",
+    "systemctl enable grub-btrfs.service",
+    "grub-mkconfig -o /boot/grub/grub.cfg"
+  ]
+}
