@@ -124,14 +124,19 @@ A root rollback does not restore `/home` by default. The Recovery Center must ex
 |---|---|
 | Orange glass theme | Plasma global theme, colour scheme, decorations, icons, wallpapers |
 | Floating widgets | First-party QML Plasmoids using shared design tokens |
+| Top status / quick-settings pill | First-party QML panel widget with compact AI, media, network, and battery status; production label must be Orangena |
+| Overview dashboard | First-party QML cards for weather, calendar, notes, reminders, recent files, and media; local data only |
 | Minimal dock | Floating Plasma panel layout; avoid a separate dock if Plasma's panel can meet the design |
 | Smart calendar | Local calendar/events view, optional CalDAV through existing KDE facilities |
 | Weather | Configurable weather provider with local caching |
 | Notes and reminders | Local storage with export; no cloud account required |
-| File shortcuts | KDE places/bookmarks integration |
+| File explorer | Dolphin/Kirigami configured with the Orangena palette, Places sidebar, and grid/list views; no core fork |
+| Terminal | Konsole with an Orangena colour scheme/profile and compact session header; no core fork |
 | Media controls | MPRIS integration |
 | AI assistant | `desktop/apps/orangena-assistant/` |
 | System monitor | `desktop/apps/orangena-monitor/` |
+
+Visual direction for the top pill, overview cards, dock, file explorer, and terminal is captured in [`branding/reference/ui/`](../branding/reference/ui/README.md). Those mockups use legacy placeholder labels and must be adapted to **Orangena** naming, real system data, and the opaque fallback.
 
 ## 6. Original applications
 

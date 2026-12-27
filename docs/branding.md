@@ -38,6 +38,16 @@ These files are 1024 × 1024 raster PNGs with opaque black backgrounds. They mus
 
 Legacy wordmark concepts that read “OrangePI” are intentionally not included in the repository. They may be used only as internal layout references until a new **Orangena** wordmark is produced.
 
+### UI reference concepts
+
+Exploratory interface mockups are stored in [`branding/reference/ui/`](../branding/reference/ui/) with [usage notes](../branding/reference/ui/README.md):
+
+- `desktop-overview.png` — centered top status pill, floating glass overview cards (weather, calendar, notes, reminders, recent files, media), bottom floating dock
+- `file-explorer.png` — Places/Devices sidebar, breadcrumb path, grid/list toggle, rounded file cards, orange selection state
+- `terminal.png` — dark terminal panel with session tabs, compact system-info header, orange prompt accents
+
+These are **layout and style references only**. The mockups contain legacy placeholder text (“OrangeBar”, “OrangePI”) and hard-coded sample data; production interfaces must use **Orangena** / **Orangena AI**, real system data, and an opaque fallback whenever glass effects are unavailable. The design-tool HTML sources are not included.
+
 ## 3. Colour tokens
 
 The following are initial working values for review. Final values must be checked for contrast and consistency across Plasma, SDDM, QML widgets, and applications.

@@ -76,7 +76,7 @@ See [ADR 0002](docs/decisions/0002-virtualbox-first-validation.md) for the Virtu
 | Symbol | Orbital **O** with a leaf |
 | Boot mark | White orbital **O** on dark charcoal |
 
-The selected logo concepts are stored in [`branding/reference/`](branding/reference/). They are design references only; production artwork requires vector masters, transparent exports, and the **Orangena** wordmark. See [docs/branding.md](docs/branding.md).
+The selected logo concepts and exploratory desktop, file explorer, and terminal mockups are stored in [`branding/reference/`](branding/reference/) — see the [UI reference notes](branding/reference/ui/README.md). They are design references only; production artwork requires vector masters, transparent exports, and the **Orangena** wordmark, and production interfaces must replace legacy placeholder names with **Orangena**. See [docs/branding.md](docs/branding.md).
 
 ## Architecture at a glance
 

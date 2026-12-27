@@ -14,7 +14,7 @@
 | Phase | Progress | Status |
 |---|---|---|
 | 0 — Foundation | 5 / 7 | In progress (core done) |
-| 1 — Research and VirtualBox environment | 0 / 9 | **Next** |
+| 1 — Research and VirtualBox environment | 3 / 9 | In progress |
 | 2 — First Orangena ISO and installer | 0 / 10 | Not started |
 | 3 — Desktop customisation | 0 / 8 | Not started |
 | 4 — Original applications | 0 / 12 | Not started |
@@ -33,12 +33,13 @@
 | Branding references added | Done — two symbol-only concepts |
 | Final vector logo and wordmark | Pending |
 | License | Pending |
-| VirtualBox `orangena-builder` VM | Created and running (rescue in progress) |
+| VirtualBox `orangena-builder` VM | Running — Arch Linux 7.3.11, SSH ready |
 | VirtualBox `orangena-test` VM | Not created |
-| Archiso build environment | Not installed — installing after rescue |
+| Archiso build dependencies | Installed inside builder (archiso 92-1) |
 | Arch ISO + cloud image cached | Done — checksums verified |
-| First ISO | Not built |
+| First ISO | Building unmodified Archiso releng test image |
 | VirtualBox tests run | None |
+| UI reference mockups added | Done — desktop overview, file explorer, terminal |
 
 ## Locked scope
 
@@ -56,8 +57,10 @@
 
 - Development workspace: `/home/samiee/OrangePi` (inside WSL2 Ubuntu 26.04.1).
 - VirtualBox installed on the Windows host: **7.2.14**.
-- Planned builder VM: Arch Linux, 4 vCPU, 6 GB RAM, 50 GB disk, NAT, shared output folder.
+- Creating builder VM: Arch Linux, 4 vCPU, 6 GB RAM, 50 GB VDI disk, VMSVGA, NAT, SSH key auth (host NAT forward `172.18.112.1:2222` → guest port 22 while running); no shared folders needed yet (output can be fetched via SSH).
 - Planned test VM: UEFI enabled, 4 vCPU, 6 GB RAM, 50 GB disk, VMSVGA, 128 MB VRAM, 3D acceleration on, NAT.
+- Cached media under `E:\Orangena\Cache`: `Arch-Linux-x86_64-basic-20261215.640028.qcow2` (cloned to `orangena-builder.vdi`), `archlinux-2026.12.01-x86_64.iso` (SHA-256 verified against published `sha256sums.txt`).
+- Observed tool versions: VirtualBox 7.2.14; builder kernel 7.3.11-arch1-2; archiso 92-1; systemd 263-1; pacman 7.1.0.r9; base-devel 1-2; grub 2:2.16-1; archiso 92-1.
 - Run one VM at a time on the 16 GB host.
 - Physical laptop (i7-13700HX, 16 GB RAM, RTX 4060 Laptop, 1 TB NVMe) is **not** part of current testing.
 
@@ -74,9 +77,9 @@
 ## Phase 1 — Research and VirtualBox build environment (NEXT)
 
 - [x] Create `orangena-builder` VM
-- [ ] Install Arch Linux inside `orangena-builder`
-- [ ] Verify Archiso build dependencies in the builder VM
-- [ ] Build an unmodified Archiso image
+- [x] Install Arch Linux inside `orangena-builder`
+- [x] Verify Archiso build dependencies in the builder VM
+- [ ] Build an unmodified Archiso image — started, in progress
 - [ ] Create `orangena-test` VM with UEFI
 - [ ] Boot unmodified Archiso in `orangena-test` (UEFI)
 - [ ] Record exact VirtualBox, Archiso, and guest package versions
@@ -146,8 +149,10 @@ Full test definitions: `tests/virtualbox/README.md`
 - Created local progress tracker; switched to tracked/pushed progress updates at user request.
 - Downloaded official Arch cloud image (`Arch-Linux-x86_64-basic-20261215.qcow2`, SHA-256 verified) and Arch ISO (`archlinux-2026.12.01-x86_64.iso`, SHA-256 verified) to `E:\Orangena\Cache`.
 - Created `orangena-builder` VM (ArchLinux_64, 4 vCPU, 6 GB RAM, VMSVGA, 50 GB VDI cloned from cloud image, NAT, SSH port forward) and booted Arch Linux using an Ed25519 SSH key for admin access.
-- Started `pacman -Syu`; guest froze mid-upgrade and on reset GRUB reported missing `/boot/vmlinuz-linux`. Repairing the builder system with the Arch ISO before installing Archiso dependencies.
-- **Next action:** repair/rescue builder, finish Archiso install, then build unmodified Archiso and create `orangena-test`.
+- Rescued builder with the official Arch ISO: mounted `sda3` + `sda2`/`efi`, finished `pacman -Syu` inside `arch-chroot` (linux 7.3.11-arch1-2, initramfs regenerated), installed Archiso build dependencies, removed the ISO, and booted the fixed builder from its 50 GB VDI with SSH working.
+- Added three exploratory UI mockups to `branding/reference/ui/` (desktop overview, file explorer, terminal) with notes that they contain legacy placeholder names and are visual direction only; updated branding, architecture, and README docs.
+- Started an unmodified Archiso `releng` build in `orangena-builder` (`mkarchiso -v -w /home/arch/archiso-work -o /home/arch/out /usr/share/archiso/configs/releng`).
+- **Next action:** finish the unmodified Archiso build, copy the ISO to `E:\Orangena\ISO`, then create and boot `orangena-test` in UEFI mode.
 
 ## Updating this tracker
 
