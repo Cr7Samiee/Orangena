@@ -1,0 +1,59 @@
+# Build artifacts and generated media
+/out/
+/dist/
+/artifacts/
+/build/
+*.iso
+*.img
+*.raw
+*.vdi
+*.vmdk
+*.vhd
+*.qcow2
+*.squashfs
+*.erofs
+
+# Package build output
+*.pkg.tar
+*.pkg.tar.*
+*.src.tar.gz
+/packages/**/src/
+/packages/**/pkg/
+
+# Repository and signing secrets
+*.key
+*.sec
+*.asc
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Rust
+target/
+
+# JavaScript / QML tooling
+node_modules/
+.qmllint.ini
+
+# Logs and local test output
+*.log
+/tmp/
+
+# Editors and operating systems
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
