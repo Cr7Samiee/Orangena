@@ -28,7 +28,7 @@ for dir in "${PKG_DIRS[@]}"; do
     echo "-> Building $dir"
     (
         cd "$REPO_ROOT/$dir"
-        makepkg -sf --noconfirm
+        makepkg -df --noconfirm
         cp -f ./*.pkg.tar.zst "$LOCAL_REPO/"
     )
 done
