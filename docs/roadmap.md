@@ -19,13 +19,13 @@ This roadmap turns the architecture into small, testable milestones. Dates are i
 
 ## Phase 1 — Research and VirtualBox build environment
 
-- [ ] Create the `orangena-builder` VirtualBox VM (4 vCPU, 6 GB RAM, 50 GB disk, NAT)
-- [ ] Install Arch Linux inside `orangena-builder`
-- [ ] Verify the Archiso build dependencies inside the builder VM
-- [ ] Build an unmodified Archiso image
-- [ ] Create the `orangena-test` VirtualBox VM (UEFI, 4 vCPU, 6 GB RAM, 50 GB disk, VMSVGA, 3D acceleration on, NAT)
-- [ ] Boot the unmodified Archiso image in `orangena-test` in UEFI mode
-- [ ] Record exact VirtualBox, Archiso, and guest package versions
+- [x] Create the `orangena-builder` VirtualBox VM (4 vCPU, 6 GB RAM, 50 GB disk, NAT)
+- [x] Install Arch Linux inside `orangena-builder`
+- [x] Verify the Archiso build dependencies inside the builder VM
+- [x] Build an unmodified Archiso image
+- [x] Create the `orangena-test` VirtualBox VM (UEFI, 4 vCPU, 6 GB RAM, 50 GB disk, VMSVGA, 3D acceleration on, NAT)
+- [x] Boot the unmodified Archiso image in `orangena-test` in UEFI mode
+- [x] Record exact VirtualBox, Archiso, and guest package versions
 - [ ] Decide the graphical installer foundation after a short Calamares spike
 - [ ] Confirm the default Btrfs/Snapper/boot layout can snapshot and roll back inside VirtualBox
 

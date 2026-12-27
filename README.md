@@ -6,12 +6,12 @@
 
 An independent, Arch-based Linux distribution for modern x86-64 PCs, built around KDE Plasma, privacy-first AI, intelligent system monitoring, and built-in recovery.
 
-[Status](#project-status) · [Architecture](docs/architecture.md) · [Roadmap](docs/roadmap.md) · [Branding](docs/branding.md) · [Contributing](docs/contributing.md)
+[Status](#project-status) · [Architecture](docs/architecture.md) · [Roadmap](docs/roadmap.md) · [Branding](docs/branding.md) · [Testing](docs/testing.md) · [Contributing](docs/contributing.md)
 
 </div>
 
 > [!IMPORTANT]
-> **Orangena is in pre-alpha planning.** There is no installable ISO yet. The first builds will be developed and tested **only inside VirtualBox**. No physical hardware, dual-boot setup, or host operating system changes are part of the current scope.
+> **Orangena is in pre-alpha planning.** There is no installable Orangena ISO yet. An **unmodified Archiso test ISO** has been built and booted in UEFI mode inside VirtualBox to validate the build pipeline. Future builds are developed and tested **only inside VirtualBox**. No physical hardware, dual-boot setup, or host operating system changes are part of the current scope.
 
 ## What is Orangena?
 
@@ -35,11 +35,11 @@ Orangena is not a fork of Arch Linux and is not a new operating system. It is a 
 | Repository scaffold | Complete |
 | Working name | **Orangena** (trademark and domain clearance pending) |
 | Branding | Concept selected; final vector assets pending |
-| Archiso live ISO | Not started — Phase 1 is next |
+| Archiso live ISO | Unmodified Archiso test ISO built and UEFI-booted in VirtualBox; branded Orangena ISO not started |
 | Installer | Not started |
 | Desktop theme and widgets | Not started |
 | Original applications | Not started |
-| VirtualBox validation | Not started |
+| VirtualBox validation | Phase 1 in progress — VB-001, VB-002, VB-003 passed |
 
 ## Current scope
 
@@ -176,9 +176,10 @@ Orangena is documentation-first at this stage. To understand or review the proje
 1. [Architecture](docs/architecture.md) — how the pieces fit together.
 2. [Roadmap](docs/roadmap.md) — what is being built and in what order.
 3. [VirtualBox acceptance plan](tests/virtualbox/README.md) — how the first builds will be validated.
-4. [Contributing guide](docs/contributing.md) — scope guardrails and workflow.
+4. [Testing record](docs/testing.md) — dated results from the build and test VMs.
+5. [Contributing guide](docs/contributing.md) — scope guardrails and workflow.
 
-Build instructions will be added when the Phase 1 build environment exists. The current development host has **VirtualBox 7.2.14** installed on Windows; the build and test VMs have not been created yet.
+Build instructions will be added as the Phase 1/2 commands stabilise. The current development host has **VirtualBox 7.2.14** on Windows; `orangena-builder` and `orangena-test` exist and have completed the unmodified Archiso build and UEFI boot.
 
 ## Upstream projects
 

@@ -1,6 +1,6 @@
 # VirtualBox Acceptance Plan
 
-- **Status:** Not started — Phase 1 establishes the VMs
+- **Status:** In progress — Phase 1: VB-001, VB-002, and VB-003 passed (see [docs/testing.md](../../docs/testing.md))
 - **Host requirement:** VirtualBox 7.2.x on the development host
 - **Guest target:** x86-64, UEFI firmware
 - **Scope:** No physical hardware, USB passthrough, bridged networking, raw disks, or host configuration changes
@@ -19,7 +19,7 @@ Run **one VM at a time** on the 16 GB host.
 | Disk | 50 GB VDI | 50 GB VDI |
 | Graphics | Standard | VMSVGA, 128 MB VRAM, 3D acceleration enabled |
 | Network | NAT | NAT |
-| Shared folder | `orangena-out` for finished ISO/media | ISO attached as virtual optical drive |
+| Shared folder / transfer | Output copied over SSH | ISO attached as virtual optical drive |
 
 If shared folders are unreliable in the builder VM, use a separate virtual transfer disk. Do not switch to a physical USB device.
 
@@ -31,9 +31,9 @@ Status values: `Not run`, `Pass`, `Fail`, `Blocked`.
 
 | ID | Test | Expected result | Status |
 |---|---|---|---|
-| VB-001 | Build an unmodified Archiso image in `orangena-builder` | ISO is produced without errors | Not run |
-| VB-002 | Boot the unmodified image in `orangena-test` with UEFI enabled | Live environment reaches a usable shell or desktop | Not run |
-| VB-003 | Record tool and package versions from both VMs | Versions are recorded in the phase notes and build manifest | Not run |
+| VB-001 | Build an unmodified Archiso image in `orangena-builder` | ISO is produced without errors | Pass (2026-12-27) |
+| VB-002 | Boot the unmodified image in `orangena-test` with UEFI enabled | Live environment reaches a usable shell or desktop | Pass (2026-12-27) |
+| VB-003 | Record tool and package versions from both VMs | Versions are recorded in the phase notes and build manifest | Pass (2026-12-27) |
 
 ### Orangena 0.1 preview
 

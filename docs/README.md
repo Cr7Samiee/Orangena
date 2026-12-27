@@ -8,6 +8,7 @@ This directory is the source of truth for how Orangena is designed, built, and t
 | [Roadmap](roadmap.md) | Phased delivery plan with checklists and exit criteria |
 | [Branding](branding.md) | Naming, logo direction, colour tokens, and interface style |
 | [Contributing](contributing.md) | Scope guardrails, workflow, and review checklist |
+| [Testing](testing.md) | Dated VirtualBox test runs, versions, and observed results |
 | [Decisions](decisions/README.md) | Architecture decision records (ADRs) |
 
 ## Status legend
