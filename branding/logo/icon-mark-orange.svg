@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Copyright (C) 2026 Orangena Project -->
+<!-- Orangena Orange Orbital Mark (traced from PNG reference) -->
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="orangeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#FF8C00;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#FFB347;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Outer orbital ring -->
+  <ellipse cx="128" cy="128" rx="90" ry="90" 
+           fill="none" 
+           stroke="url(#orangeGradient)" 
+           stroke-width="8" 
+           transform="rotate(-15 128 128)"/>
+  
+  <!-- Inner core circle -->
+  <circle cx="128" cy="128" r="40" fill="url(#orangeGradient)"/>
+  
+  <!-- Orbital leaf/accent -->
+  <ellipse cx="180" cy="85" rx="18" ry="28" 
+           fill="url(#orangeGradient)" 
+           transform="rotate(30 180 85)"/>
+  
+  <!-- Subtle glow effect -->
+  <circle cx="128" cy="128" r="40" fill="url(#orangeGradient)" opacity="0.3" filter="blur(8px)"/>
+</svg>

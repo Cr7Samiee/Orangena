@@ -21,18 +21,34 @@ PlasmoidItem {
     property bool nightLightEnabled: false
     property bool dndEnabled: false
     property string statusLabel: "AI • Ready"
+    property string mediaTitle: "Media Ready"
+    property string mediaArtist: "Connect any media player (Firefox, VLC, Spotify)"
+    property string systemInfo: "Root subvolume: @ • Wayland / Plasma 6"
 
     P5Support.DataSource {
         id: cmdRunner
         engine: "executable"
         connectedSources: []
         onNewData: function(sourceName, data) {
+            var out = (data["stdout"] || "").trim()
+            if (sourceName.indexOf("playerctl metadata") !== -1 && out.length > 0) {
+                var parts = out.split("|")
+                root.mediaTitle = parts[0] || "Media Ready"
+                root.mediaArtist = parts[1] || "Playing via MPRIS"
+            } else if (sourceName.indexOf("uname -r") !== -1 && out.length > 0) {
+                root.systemInfo = out
+            }
             disconnectSource(sourceName)
         }
     }
 
     function runCmd(cmd) {
         cmdRunner.connectSource(cmd + " >/dev/null 2>&1 &")
+    }
+
+    function refreshLiveStatus() {
+        cmdRunner.connectSource("playerctl metadata --format '{{title}}|{{artist}}' 2>/dev/null || true")
+        cmdRunner.connectSource("uname -r")
     }
 
     readonly property color orangePrimary: "#FF8C00"
@@ -107,7 +123,12 @@ PlasmoidItem {
                 MouseArea {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: root.expandedPanel = !root.expandedPanel
+                    onClicked: {
+                        root.expandedPanel = !root.expandedPanel
+                        if (root.expandedPanel) {
+                            root.refreshLiveStatus()
+                        }
+                    }
                 }
 
                 RowLayout {
@@ -223,13 +244,15 @@ PlasmoidItem {
                             Layout.fillWidth: true
                             spacing: 4
                             Text {
-                                text: root.isPlaying ? "Playing via MPRIS" : "Media Ready"
+                                text: root.mediaTitle
                                 font.pixelSize: 14
                                 font.weight: Font.DemiBold
                                 color: root.textPrimary
+                                elide: Text.ElideRight
+                                Layout.fillWidth: true
                             }
                             Text {
-                                text: "Connect any media player (Firefox, VLC, Spotify)"
+                                text: root.mediaArtist
                                 font.pixelSize: 11
                                 color: root.textMuted
                                 elide: Text.ElideRight
@@ -251,15 +274,28 @@ PlasmoidItem {
 
                         RowLayout {
                             spacing: 6
-                            IslandButton { text: "⏮"; implicitWidth: 34; implicitHeight: 34 }
+                            IslandButton {
+                                text: "⏮"
+                                implicitWidth: 34
+                                implicitHeight: 34
+                                onClicked: root.runCmd("playerctl previous")
+                            }
                             IslandButton {
                                 text: root.isPlaying ? "⏸" : "▶"
                                 isPrimary: true
                                 implicitWidth: 40
                                 implicitHeight: 40
-                                onClicked: root.isPlaying = !root.isPlaying
+                                onClicked: {
+                                    root.isPlaying = !root.isPlaying
+                                    root.runCmd("playerctl play-pause")
+                                }
                             }
-                            IslandButton { text: "⏭"; implicitWidth: 34; implicitHeight: 34 }
+                            IslandButton {
+                                text: "⏭"
+                                implicitWidth: 34
+                                implicitHeight: 34
+                                onClicked: root.runCmd("playerctl next")
+                            }
                         }
                     }
 
@@ -303,7 +339,7 @@ PlasmoidItem {
                             Layout.fillWidth: true
                             spacing: 4
                             Text { text: "System Health & Snapshots"; font.pixelSize: 14; font.weight: Font.DemiBold; color: root.textPrimary }
-                            Text { text: "Root subvolume: @ • Snapper active • Wayland / Plasma 6"; font.pixelSize: 11; color: root.textMuted }
+                            Text { text: "Kernel: " + root.systemInfo + " • Snapper active • Plasma 6"; font.pixelSize: 11; color: root.textMuted }
                         }
                         IslandButton {
                             text: "Recovery Center"

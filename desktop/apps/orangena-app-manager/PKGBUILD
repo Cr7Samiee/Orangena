@@ -1,0 +1,85 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Maintainer: Orangena Project <repo@orangena.local>
+
+pkgname=orangena-app-manager
+pkgver=0.1
+pkgrel=1
+pkgdesc="Orangena Smart Application Manager — package search, install, and snapshot-backed updates"
+arch=('any')
+url="https://github.com/Cr7Samiee/Orangena"
+license=('GPL-3.0-or-later')
+depends=('qt6-base' 'kirigami' 'qt6-declarative' 'pacman' 'snapper' 'polkit')
+makedepends=()
+
+package() {
+    # Install QML application
+    install -d "${pkgdir}/usr/share/orangena/app-manager"
+    install -Dm644 "${startdir}/src/main.qml" "${pkgdir}/usr/share/orangena/app-manager/main.qml"
+    install -Dm644 "${startdir}/src/app_backend.py" "${pkgdir}/usr/share/orangena/app-manager/app_backend.py"
+
+    # .desktop file for application menu
+    install -d "${pkgdir}/usr/share/applications"
+    cat > "${pkgdir}/usr/share/applications/org.orangena.appmanager.desktop" << 'DESKTOP_EOF'
+[Desktop Entry]
+Name=Orangena App Manager
+Comment=Smart package manager with snapshot protection
+Icon=org.orangena.appmanager
+Type=Application
+Categories=System;PackageManager;Settings;
+Exec=qml6 /usr/share/orangena/app-manager/main.qml
+X-KDE-PluginInfo-Author=Orangena Project
+X-KDE-PluginInfo-Email=repo@orangena.local
+X-KDE-PluginInfo-Name=org.orangena.appmanager
+X-KDE-PluginInfo-Version=0.1
+X-KDE-PluginInfo-License=GPL-3.0-or-later
+DESKTOP_EOF
+
+    # Polkit policy for privileged package operations
+    install -d "${pkgdir}/usr/share/polkit-1/actions"
+    cat > "${pkgdir}/usr/share/polkit-1/actions/org.orangena.appmanager.policy" << 'POLKIT_EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <action id="org.orangena.appmanager.install">
+    <description>Install packages</description>
+    <message>Authentication is required to install packages.</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+  </action>
+
+  <action id="org.orangena.appmanager.remove">
+    <description>Remove packages</description>
+    <message>Authentication is required to remove packages.</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+  </action>
+
+  <action id="org.orangena.appmanager.update">
+    <description>Update system packages</description>
+    <message>Authentication is required to update packages.</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+  </action>
+
+  <action id="org.orangena.appmanager.snapshot">
+    <description>Create pre-transaction snapshot</description>
+    <message>Authentication is required to create a system snapshot.</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+  </action>
+</policyconfig>
+POLKIT_EOF
+}

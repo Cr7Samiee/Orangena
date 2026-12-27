@@ -1,0 +1,66 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Maintainer: Orangena Project <repo@orangena.local>
+
+pkgname=orangena-privacy
+pkgver=0.1
+pkgrel=1
+pkgdesc="Orangena Privacy Dashboard — view and manage app permissions, firewall, and system access"
+arch=('any')
+url="https://github.com/Cr7Samiee/Orangena"
+license=('GPL-3.0-or-later')
+depends=('qt6-base' 'kirigami' 'qt6-declarative' 'polkit' 'ufw')
+optdepends=('firewalld: Alternative firewall backend')
+makedepends=()
+
+package() {
+    # Install QML application
+    install -d "${pkgdir}/usr/share/orangena/privacy"
+    install -Dm644 "${startdir}/src/main.qml" "${pkgdir}/usr/share/orangena/privacy/main.qml"
+    install -Dm755 "${startdir}/src/privacy_backend.py" "${pkgdir}/usr/share/orangena/privacy/privacy_backend.py"
+
+    # .desktop file
+    install -d "${pkgdir}/usr/share/applications"
+    cat > "${pkgdir}/usr/share/applications/org.orangena.privacy.desktop" << 'DESKTOP_EOF'
+[Desktop Entry]
+Name=Orangena Privacy Dashboard
+Comment=View and manage app permissions and system access
+Icon=org.orangena.privacy
+Type=Application
+Categories=System;Security;Settings;
+Exec=qml6 /usr/share/orangena/privacy/main.qml
+X-KDE-PluginInfo-Author=Orangena Project
+X-KDE-PluginInfo-Email=repo@orangena.local
+X-KDE-PluginInfo-Name=org.orangena.privacy
+X-KDE-PluginInfo-Version=0.1
+X-KDE-PluginInfo-License=GPL-3.0-or-later
+DESKTOP_EOF
+
+    # Polkit policy
+    install -d "${pkgdir}/usr/share/polkit-1/actions"
+    cat > "${pkgdir}/usr/share/polkit-1/actions/org.orangena.privacy.policy" << 'POLKIT_EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <action id="org.orangena.privacy.firewall">
+    <description>Manage firewall rules</description>
+    <message>Authentication is required to manage firewall settings.</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+  </action>
+
+  <action id="org.orangena.privacy.permissions">
+    <description>Modify application permissions</description>
+    <message>Authentication is required to modify permissions.</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+  </action>
+</policyconfig>
+POLKIT_EOF
+}

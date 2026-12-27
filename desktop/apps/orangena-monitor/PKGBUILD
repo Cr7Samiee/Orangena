@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Maintainer: Orangena Project <repo@orangena.local>
+
+pkgname=orangena-monitor
+pkgver=0.1
+pkgrel=1
+pkgdesc="Orangena System Monitor — real-time metrics viewer (ML anomaly detection: Phase 6)"
+arch=('any')
+url="https://github.com/Cr7Samiee/Orangena"
+license=('GPL-3.0-or-later')
+depends=('qt6-base' 'kirigami' 'qt6-declarative' 'qt6-charts')
+optdepends=('python-scikit-learn: ML anomaly detection (Phase 6)')
+makedepends=()
+
+package() {
+    # Install QML application
+    install -d "${pkgdir}/usr/share/orangena/monitor"
+    install -Dm644 "${startdir}/src/main.qml" "${pkgdir}/usr/share/orangena/monitor/main.qml"
+
+    # .desktop file
+    install -d "${pkgdir}/usr/share/applications"
+    cat > "${pkgdir}/usr/share/applications/org.orangena.monitor.desktop" << 'DESKTOP_EOF'
+[Desktop Entry]
+Name=Orangena System Monitor
+Comment=Real-time system metrics and resource monitoring
+Icon=org.orangena.monitor
+Type=Application
+Categories=System;Monitor;Utility;
+Exec=qml6 /usr/share/orangena/monitor/main.qml
+X-KDE-PluginInfo-Author=Orangena Project
+X-KDE-PluginInfo-Email=repo@orangena.local
+X-KDE-PluginInfo-Name=org.orangena.monitor
+X-KDE-PluginInfo-Version=0.1
+X-KDE-PluginInfo-License=GPL-3.0-or-later
+DESKTOP_EOF
+}

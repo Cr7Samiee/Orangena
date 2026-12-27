@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Copyright (C) 2026 Orangena Project -->
+<!-- Orangena Wordmark with White Orbital Mark (for dark backgrounds) -->
+<svg width="600" height="120" viewBox="0 0 600 120" xmlns="http://www.w3.org/2000/svg">
+  
+  <!-- Orbital mark (scaled down) -->
+  <g transform="translate(10, 15)">
+    <ellipse cx="45" cy="45" rx="35" ry="35" 
+             fill="none" 
+             stroke="#FFFFFF" 
+             stroke-width="4" 
+             transform="rotate(-15 45 45)"/>
+    <circle cx="45" cy="45" r="16" fill="#FFFFFF"/>
+    <ellipse cx="68" cy="30" rx="7" ry="11" 
+             fill="#FFFFFF" 
+             transform="rotate(30 68 30)"/>
+  </g>
+  
+  <!-- "Orangena" text -->
+  <text x="110" y="75" 
+        font-family="Inter, sans-serif" 
+        font-size="56" 
+        font-weight="700" 
+        fill="#FFFFFF">Orangena</text>
+</svg>

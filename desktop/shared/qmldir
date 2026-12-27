@@ -1,0 +1,4 @@
+module OrangenaComponents
+singleton OrangenaColors 1.0 OrangenaColors.qml
+OrangenaButton 1.0 OrangenaButton.qml
+GlassCard 1.0 GlassCard.qml

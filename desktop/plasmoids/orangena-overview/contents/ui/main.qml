@@ -7,12 +7,26 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import org.kde.plasma.plasmoid
+import org.kde.plasma.plasma5support as P5Support
 
 PlasmoidItem {
     id: root
 
     property bool opaqueFallback: false
     property bool mediaPlaying: false
+
+    P5Support.DataSource {
+        id: overviewRunner
+        engine: "executable"
+        connectedSources: []
+        onNewData: function(sourceName, data) {
+            disconnectSource(sourceName)
+        }
+    }
+
+    function runCmd(cmd) {
+        overviewRunner.connectSource(cmd + " >/dev/null 2>&1 &")
+    }
 
     readonly property color orangePrimary: "#FF8C00"
     readonly property color orangeHover: "#FFA333"
@@ -333,17 +347,22 @@ PlasmoidItem {
                             text: "⏮"
                             primary: false
                             implicitWidth: 38
+                            onClicked: root.runCmd("playerctl previous")
                         }
                         OrangeActionButton {
                             text: root.mediaPlaying ? "Pause" : "Play"
                             primary: true
                             Layout.fillWidth: true
-                            onClicked: root.mediaPlaying = !root.mediaPlaying
+                            onClicked: {
+                                root.mediaPlaying = !root.mediaPlaying
+                                root.runCmd("playerctl play-pause")
+                            }
                         }
                         OrangeActionButton {
                             text: "⏭"
                             primary: false
                             implicitWidth: 38
+                            onClicked: root.runCmd("playerctl next")
                         }
                     }
                 }

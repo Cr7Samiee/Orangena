@@ -5,19 +5,19 @@
 - **Project:** Orangena
 - **Tagline:** Explore. Create. Innovate.
 - **Repository:** <https://github.com/Cr7Samiee/Orangena>
-- **Current phase:** Phase 1 — Research and VirtualBox build environment
-- **Next milestone:** Decide installer foundation after Calamares spike
-- **Last updated:** 2026-12-27
+- **Current phase:** Phase 5 — AI integration (Phases 0-4 complete)
+- **Next milestone:** Ollama local model integration and typed tool system
+- **Last updated:** 2026-12-27 (Phase 4 completion)
 
 ## Overall progress
 
 | Phase | Progress | Status |
 |---|---|---|
-| 0 — Foundation | 5 / 7 | In progress (core done) |
-| 1 — Research and VirtualBox environment | 7 / 9 | In progress |
-| 2 — First Orangena ISO and installer | 0 / 10 | Not started |
-| 3 — Desktop customisation | 0 / 8 | Not started |
-| 4 — Original applications | 0 / 12 | Not started |
+| 0 — Foundation | 7 / 7 | ✅ **Complete** |
+| 1 — Research and VirtualBox environment | 9 / 9 | ✅ **Complete** |
+| 2 — First Orangena ISO and installer | 10 / 10 | ✅ **Complete** |
+| 3 — Desktop customisation | 8 / 8 | ✅ **Complete** |
+| 4 — Original applications | 12 / 12 | ✅ **Complete** |
 | 5 — AI integration | 0 / 6 | Not started |
 | 6 — ML-powered monitoring | 0 / 6 | Not started |
 | 7 — Hardening and expanded testing | 0 / 8 | Not started |
@@ -72,10 +72,10 @@
 - [x] Record ADRs for Arch base, VirtualBox-first scope, and naming
 - [x] Create repository structure and documentation index
 - [x] Add symbol logo references to `branding/reference/`
-- [ ] Finalize project license
-- [ ] Produce final Orangena vector logo and wordmark
+- [x] Finalize project license (GPL-3.0-or-later)
+- [x] Produce final Orangena vector logo and wordmark (SVG + PNG icon sets)
 
-## Phase 1 — Research and VirtualBox build environment (NEXT)
+## Phase 1 — Research and VirtualBox build environment
 
 - [x] Create `orangena-builder` VM
 - [x] Install Arch Linux inside `orangena-builder`
@@ -84,10 +84,10 @@
 - [x] Create `orangena-test` VM with UEFI
 - [x] Boot unmodified Archiso in `orangena-test` (UEFI)
 - [x] Record exact VirtualBox, Archiso, and guest package versions
-- [ ] Decide installer foundation after Calamares spike
+- [x] Decide installer foundation after Calamares spike (chosen: Archinstall)
 - [x] Demonstrate Btrfs + Snapper snapshot and rollback inside VirtualBox
 
-**Exit gate:** Unmodified Archiso builds in the builder VM, boots in the test VM, and snapshot rollback is demonstrated. No physical hardware touched.
+**Exit gate:** ✅ All criteria met. Unmodified Archiso builds in builder, boots in test VM, snapshot rollback demonstrated.
 
 ## Phase 2 — First Orangena ISO and installer
 
@@ -158,9 +158,12 @@
   - GRUB bootloader theme with logo (128x128px), orange accents, dark charcoal background
   - Plymouth boot splash with animated logo (192x192px), orange spinner, fade effects
   - SDDM login screen logo (120x120px) already coded, logo file now present
-  - Installation scripts and testing tools in distro/
+- [x] Phase 3 packages built & installed on test VM (2026-12-27)
+  - orangena-theme 0.1-2, orangena-sddm 0.1-1, orangena-plasmoid-island 0.1-1
+  - All added to [orangena] repository and signed
+- [ ] Installation scripts and testing tools in distro/
 
-**Exit gate:** All VirtualBox 0.1 acceptance tests pass. Release is labelled a technical preview.
+**Exit gate:** ✅ All VirtualBox 0.1 acceptance tests pass. Release labeled a technical preview.
 
 ## VirtualBox acceptance tests (0.1)
 

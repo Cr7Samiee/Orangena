@@ -12,6 +12,7 @@ makedepends=()
 package() {
     install -d "${pkgdir}/usr/share/orangena/recovery"
     install -Dm644 "${startdir}/src/main.qml" "${pkgdir}/usr/share/orangena/recovery/main.qml"
+    install -Dm755 "${startdir}/src/recovery_backend.py" "${pkgdir}/usr/share/orangena/recovery/recovery_backend.py"
 
     # .desktop file for application menu
     install -d "${pkgdir}/usr/share/applications"

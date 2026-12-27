@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Copyright (C) 2026 Orangena Project -->
+<!-- Orangena Wordmark with Orange Orbital Mark -->
+<svg width="600" height="120" viewBox="0 0 600 120" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="orangeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#FF8C00;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#FFB347;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Orbital mark (scaled down) -->
+  <g transform="translate(10, 15)">
+    <ellipse cx="45" cy="45" rx="35" ry="35" 
+             fill="none" 
+             stroke="url(#orangeGradient)" 
+             stroke-width="4" 
+             transform="rotate(-15 45 45)"/>
+    <circle cx="45" cy="45" r="16" fill="url(#orangeGradient)"/>
+    <ellipse cx="68" cy="30" rx="7" ry="11" 
+             fill="url(#orangeGradient)" 
+             transform="rotate(30 68 30)"/>
+  </g>
+  
+  <!-- "Orangena" text -->
+  <text x="110" y="75" 
+        font-family="Inter, sans-serif" 
+        font-size="56" 
+        font-weight="700" 
+        fill="url(#orangeGradient)">Orangena</text>
+</svg>

@@ -1,17 +1,39 @@
-# Orangena Logo — Vector Master References
-#
-# This directory holds final vector production assets.
-# Current status: placeholder notes only.
-# Production artwork requires vector masters exported from design tool.
-#
-# Reference raster sources (1024 × 1024, opaque black background):
-#   ../reference/icon-mark-orange.png  — orange-gradient orbital O with leaf
-#   ../reference/icon-mark-white.png   — white orbital O with leaf (boot screen)
-#
-# To finalize, export from design tool as:
-#   logo/icon-mark-orange.svg   — scalable primary app mark
-#   logo/icon-mark-white.svg    — scalable boot mark
-#   logo/wordmark-orangena.svg  — "Orangena" logotype with orbital O
-#   logo/boot-mark.svg          — white orbital O on dark charcoal
-#
-# Naming: all assets use "orangena" — never legacy "OrangePI" or "OrangeBar".
+# Orangena Logo — Vector Production Assets
+
+This directory contains final vector and raster logo assets for the Orangena Linux distribution.
+
+## Vector Assets (SVG)
+
+**Production files:**
+- `icon-mark-orange.svg` — Orange gradient orbital mark (primary brand)
+- `icon-mark-white.svg` — White orbital mark (boot screens, dark backgrounds)
+- `wordmark-orange.svg` — "Orangena" wordmark with orange orbital O
+- `wordmark-white.svg` — "Orangena" wordmark with white orbital O
+
+**Note:** These SVGs are geometric representations traced from PNG references. For production use, consider commissioning professional vector artwork from a designer.
+
+## Raster Icon Sizes (PNG)
+
+Generated from reference PNGs at multiple standard sizes:
+- `icon-orange-{16,32,48,64,128,256}.png` — Orange mark at standard icon sizes
+- `icon-white-{16,32,48,64,128,256}.png` — White mark at standard icon sizes
+
+## Reference Sources
+
+Original high-resolution PNGs (1024 × 1024):
+- `../reference/icon-mark-orange.png` — Orange gradient orbital O with leaf
+- `../reference/icon-mark-white.png` — White orbital O with leaf
+
+## Usage Guidelines
+
+**Primary brand mark:** Orange gradient orbital O (`icon-mark-orange.svg`)
+**Boot/login screens:** White orbital O (`icon-mark-white.svg`)
+**Application titles:** Orange or white wordmark depending on background
+**Naming convention:** Always use "Orangena" — never legacy names
+
+## License
+
+All Orangena logo assets are:
+- **Copyright (C) 2026 Orangena Project**
+- **Licensed under GPL-3.0-or-later**
+- See `/LICENSE` in repository root

@@ -1,0 +1,81 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Maintainer: Orangena Project <repo@orangena.local>
+
+pkgname=orangena-devenv
+pkgver=0.1
+pkgrel=1
+pkgdesc="Orangena Developer Environment Manager — containerized project environments"
+arch=('any')
+url="https://github.com/Cr7Samiee/Orangena"
+license=('GPL-3.0-or-later')
+depends=('qt6-base' 'kirigami' 'qt6-declarative' 'podman')
+optdepends=(
+    'toolbox: Alternative container manager'
+    'distrobox: Multi-distro container support'
+)
+makedepends=()
+
+package() {
+    # Install QML application
+    install -d "${pkgdir}/usr/share/orangena/devenv"
+    install -Dm644 "${startdir}/src/main.qml" "${pkgdir}/usr/share/orangena/devenv/main.qml"
+    install -Dm755 "${startdir}/src/devenv_backend.py" "${pkgdir}/usr/share/orangena/devenv/devenv_backend.py"
+
+    # .desktop file
+    install -d "${pkgdir}/usr/share/applications"
+    cat > "${pkgdir}/usr/share/applications/org.orangena.devenv.desktop" << 'DESKTOP_EOF'
+[Desktop Entry]
+Name=Orangena Dev Environment
+Comment=Manage containerized development environments
+Icon=org.orangena.devenv
+Type=Application
+Categories=Development;Utility;System;
+Exec=qml6 /usr/share/orangena/devenv/main.qml
+X-KDE-PluginInfo-Author=Orangena Project
+X-KDE-PluginInfo-Email=repo@orangena.local
+X-KDE-PluginInfo-Name=org.orangena.devenv
+X-KDE-PluginInfo-Version=0.1
+X-KDE-PluginInfo-License=GPL-3.0-or-later
+DESKTOP_EOF
+
+    # Environment templates
+    install -d "${pkgdir}/usr/share/orangena/devenv/templates"
+    
+    # Node.js template
+    cat > "${pkgdir}/usr/share/orangena/devenv/templates/nodejs.sh" << 'TEMPLATE_EOF'
+#!/bin/bash
+# Node.js Development Environment
+podman run -it --rm \
+  -v "$PWD:/workspace:Z" \
+  -w /workspace \
+  --name "$1" \
+  node:20-alpine \
+  /bin/sh
+TEMPLATE_EOF
+
+    # Python template
+    cat > "${pkgdir}/usr/share/orangena/devenv/templates/python.sh" << 'TEMPLATE_EOF'
+#!/bin/bash
+# Python Development Environment
+podman run -it --rm \
+  -v "$PWD:/workspace:Z" \
+  -w /workspace \
+  --name "$1" \
+  python:3.12-slim \
+  /bin/bash
+TEMPLATE_EOF
+
+    # Rust template
+    cat > "${pkgdir}/usr/share/orangena/devenv/templates/rust.sh" << 'TEMPLATE_EOF'
+#!/bin/bash
+# Rust Development Environment
+podman run -it --rm \
+  -v "$PWD:/workspace:Z" \
+  -w /workspace \
+  --name "$1" \
+  rust:1.75-slim \
+  /bin/bash
+TEMPLATE_EOF
+
+    chmod +x "${pkgdir}/usr/share/orangena/devenv/templates/"*.sh
+}
