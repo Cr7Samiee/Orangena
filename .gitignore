@@ -28,6 +28,9 @@
 .env.*
 !.env.example
 
+# Local-only working notes (never published)
+/PROGRESS.md
+
 # Python
 __pycache__/
 *.py[cod]
