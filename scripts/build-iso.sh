@@ -41,7 +41,8 @@ sudo rm -rf "$WORK_DIR"
 mkdir -p "$WORK_DIR" "$OUT_DIR"
 cp -r "$RELENG_DIR" "$PROFILE_DIR"
 
-# Merge Orangena package list + Orangena custom packages
+# Merge Orangena package list + Orangena custom packages (and remove conflicting -nox guest pkg)
+sed -i '/^virtualbox-guest-utils-nox$/d' "$PROFILE_DIR/packages.x86_64"
 cat "$REPO_ROOT/distro/archiso/profile/packages.x86_64" >> "$PROFILE_DIR/packages.x86_64"
 for pkg in orangena-theme orangena-sddm orangena-plasmoid-island orangena-plasmoid-dock orangena-plasmoid-overview orangena-assistant orangena-recovery; do
     echo "$pkg" >> "$PROFILE_DIR/packages.x86_64"
