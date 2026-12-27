@@ -11,7 +11,7 @@ This roadmap turns the architecture into small, testable milestones. Dates are i
 - [x] Choose the working distribution name **Orangena**
 - [x] Record the Arch-based and VirtualBox-first decisions as ADRs
 - [x] Create the repository structure and documentation index
-- [x] Add selected logo concepts to `branding/reference/`
+- [x] Add selected logo concepts and UI mockup references to `branding/reference/`
 - [ ] Finalize the project license
 - [ ] Prepare the final `Orangena` vector logo and wordmark
 

@@ -154,9 +154,42 @@ Full test definitions: `tests/virtualbox/README.md`
 - Started an unmodified Archiso `releng` build in `orangena-builder` (`mkarchiso -v -w /home/arch/archiso-work -o /home/arch/out /usr/share/archiso/configs/releng`).
 - **Next action:** finish the unmodified Archiso build, copy the ISO to `E:\Orangena\ISO`, then create and boot `orangena-test` in UEFI mode.
 
+## Handoff / resume notes
+
+Use these notes to continue from another session or model. Before stopping, update this file, commit, and push.
+
+### Environment
+
+- Repo workspace: `/home/samiee/OrangePi` (WSL2 Ubuntu). Remote: `https://github.com/Cr7Samiee/Orangena.git`, branch `main`.
+- VirtualBox CLI: `/mnt/c/Program Files/Oracle/VirtualBox/VBoxManage.exe` (version **7.2.14**).
+- Media cache: `/mnt/e/Orangena/Cache` (`E:\Orangena\Cache`) — verified `archlinux-2026.12.01-x86_64.iso` and `Arch-Linux-x86_64-basic-20261215.640028.qcow2`.
+- Planned ISO output folder: `/mnt/e/Orangena/ISO` (`E:\Orangena\ISO`); VM files live under `/mnt/e/Orangena/VMs`.
+- SSH key: `/home/samiee/.ssh/orangena_vm_ed25519`; builder user `arch` (passwordless sudo).
+- NAT forward on builder: `172.18.112.1:2222` → guest port 22. The WSL host IP `172.18.112.1` is the bind address; if WSL gets a different IP, update the forward rule while the VM is off (`VBoxManage modifyvm orangena-builder --natpf1 ...`). Host key changes between live ISO and builder, so use `-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null` (or clean `[172.18.112.1]:2222` from a known_hosts file).
+- Example: `ssh -i ~/.ssh/orangena_vm_ed25519 -p 2222 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null arch@172.18.112.1`
+- Only **one VM running at a time** on the 16 GB host. No physical disks, USB passthrough, bridged networking, or host boot/firmware changes.
+- VM state note: on Windows session end VirtualBox saves the running VM (`VMState="saved"`); restart with `VBoxManage startvm <name> --type headless` to resume it.
+
+### `orangena-builder` state
+
+- Name `orangena-builder`; ArchLinux_64; 4 vCPU; 6144 MB RAM; VMSVGA; BIOS; NAT; 50 GB VDI at `E:\Orangena\VMs\orangena-builder\orangena-builder.vdi` (cloned from the 2026-12-15 cloud image).
+- Running Arch Linux kernel `7.3.11-arch1-2` (after chroot-completed `pacman -Syu`); installed `archiso 92-1`, `base-devel`, `git`, `grub`, `mtools`, `libisoburn`, `squashfs-tools`, `erofs-utils`, `dosfstools`, `e2fsprogs`, `arch-install-scripts`.
+- ISO detached; boot order is disk only.
+- **Active build:** `sudo mkarchiso -v -w /home/arch/archiso-work -o /home/arch/out /usr/share/archiso/configs/releng`, log `/home/arch/archiso-build.log`, PID file `/home/arch/archiso-build.pid`. Check with `pgrep -f "[m]karchiso"` and `tail /home/arch/archiso-build.log`; do not treat a non-zero `kill -0` as stopped (root process, non-root check returns EPERM) — use `pgrep`.
+- Builder rescue precedent (if the guest hangs or kernel disappears): attach the Arch ISO at SATA port 1, boot from DVD, live ISO autologins root on tty1 and runs sshd on guest port 22; install the key with `echo '<pubkey>' > /root/.ssh/authorized_keys` over the virtual console (`VBoxManage controlvm orangena-builder keyboardputstring ...`, then Enter scancode `1c` and later `9c` as separate calls); mount `sda3` at `/mnt/root`, `sda2` at `/mnt/root/efi`, remove `/mnt/root/var/lib/pacman/db.lck`, then run `arch-chroot /mnt/root pacman -Syu --noconfirm`.
+- Lesson learned: guest froze during a live `pacman -Syu` on the cloud image; complete upgrades inside `arch-chroot` from the live ISO instead. Consider taking a VirtualBox snapshot after the build completes.
+
+### Next steps
+
+1. When `mkarchiso` finishes, verify exit status, list `/home/arch/out/` for the ISO and checksum, copy the ISO to `/mnt/e/Orangena/ISO/` (e.g. `scp` over SSH), verify its SHA-256, and record exact versions (VB-001/VB-003).
+2. Power off or save `orangena-builder` before starting `orangena-test` (one VM at a time).
+3. Create `orangena-test`: `ArchLinux_64`, UEFI firmware, 4 vCPU, 6144 MB RAM, 50 GB VDI, VMSVGA, 128 MB VRAM, 3D acceleration on, NAT, DVD attached to the unmodified Arch ISO. Boot in UEFI mode and confirm a usable live shell/desktop (VB-002).
+4. Record results in `tests/virtualbox/README.md` status tables where appropriate, update this tracker, commit, and push after each milestone.
+5. After Phase 1: proceed to Phase 2 (branded Archiso profile, signed `[orangena]` repo, installer). Phase 3 is where the Dynamic Island–style **Orangena Island**, floating overview cards, dock, and theme from `branding/reference/ui/` are implemented in QML/Plasma.
+
 ## Updating this tracker
 
 1. Tick checkboxes as work is completed.
 2. Add a dated entry under **Progress log** for decisions, commits, builds, and test results.
 3. Update **Last updated** and **Current phase**.
-4. Keep this file local; do not remove it from `.gitignore`.
+4. Keep this file tracked and pushed with each progress update; do not re-add it to `.gitignore`.
