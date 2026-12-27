@@ -8,12 +8,10 @@ url="https://github.com/Cr7Samiee/Orangena"
 license=('GPL')
 depends=('qt6-base' 'kirigami' 'qt6-declarative' 'snapper' 'grub-btrfs' 'polkit')
 makedepends=()
-source=("src/main.qml")
-sha256sums=('SKIP')
 
 package() {
     install -d "${pkgdir}/usr/share/orangena/recovery"
-    install -Dm644 "${srcdir}/main.qml" "${pkgdir}/usr/share/orangena/recovery/main.qml"
+    install -Dm644 "${startdir}/src/main.qml" "${pkgdir}/usr/share/orangena/recovery/main.qml"
 
     # .desktop file for application menu
     install -d "${pkgdir}/usr/share/applications"
