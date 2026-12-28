@@ -1,0 +1,16 @@
+[Icon Theme]
+Name=Orangena
+Comment=Orangena orange-on-charcoal status icons (Wi-Fi, sound, battery, Bluetooth, notifications)
+Inherits=breeze-dark,breeze,hicolor
+Example=folder
+Hidden=false
+
+Directories=scalable/status
+
+[scalable/status]
+Size=24
+Scale=1
+Context=Status
+Type=Scalable
+MinSize=8
+MaxSize=512

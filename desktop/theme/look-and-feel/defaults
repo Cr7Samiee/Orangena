@@ -3,6 +3,9 @@ ColorScheme=Orangena
 LookAndFeelPackage=org.orangena.theme
 font=Inter,10,-1,5,50,0,0,0,0,0
 
+[kdeglobals][Icons]
+Theme=Orangena
+
 [plasmarc][Theme]
 name=breeze-dark
 

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Orangena custom status icon -->
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FF8C00" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M2.4 8.8a13.8 13.8 0 0 1 19.2 0"/>
+  <path d="M5.1 12a9.6 9.6 0 0 1 13.8 0"/>
+  <path d="M7.8 15.2a5.4 5.4 0 0 1 8.4 0"/>
+  <circle cx="12" cy="18.4" r="1.7" fill="#FFB347" stroke="#FF8C00"/>
+</svg>

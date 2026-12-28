@@ -1,0 +1,7 @@
+[General]
+ColorScheme=Orangena
+LookAndFeelPackage=org.orangena.theme
+font=Inter,10,-1,5,50,0,0,0,0,0
+
+[Icons]
+Theme=Orangena

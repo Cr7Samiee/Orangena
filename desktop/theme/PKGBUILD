@@ -1,8 +1,8 @@
 # Maintainer: Orangena Project <repo@orangena.local>
 pkgname=orangena-theme
 pkgver=0.1
-pkgrel=2
-pkgdesc="Orangena orange-on-charcoal Plasma 6 global theme, Dolphin, Konsole, and QML tokens"
+pkgrel=3
+pkgdesc="Orangena orange-on-charcoal Plasma 6 global theme, icons, Dolphin, Konsole, and QML tokens"
 arch=('any')
 url="https://github.com/Cr7Samiee/Orangena"
 license=('GPL-3.0-or-later')
@@ -14,8 +14,14 @@ package() {
     install -Dm644 "$startdir/metadata.json" "$lnf/metadata.json"
     install -Dm644 "$startdir/look-and-feel/defaults" "$lnf/contents/defaults"
     install -Dm644 "$startdir/plasma-layout.js" "$lnf/contents/layouts/org.kde.plasma.desktop-layout.js"
-    install -Dm644 "$startdir/colors/Orangena.colors" "$pkgdir/usr/share/color-schemes/orangena.colors"
-    install -Dm644 "$startdir/colors/OrangenaLight.colors" "$pkgdir/usr/share/color-schemes/orangena-light.colors"
+    install -Dm644 "$startdir/colors/Orangena.colors" "$pkgdir/usr/share/color-schemes/Orangena.colors"
+    install -Dm644 "$startdir/colors/OrangenaLight.colors" "$pkgdir/usr/share/color-schemes/OrangenaLight.colors"
+
+    # Orangena icon theme (Wi-Fi, volume, battery, Bluetooth, notifications, etc.)
+    install -Dm644 "$startdir/icons/Orangena/index.theme" "$pkgdir/usr/share/icons/Orangena/index.theme"
+    install -d "$pkgdir/usr/share/icons/Orangena/scalable/status"
+    install -m644 "$startdir/icons/Orangena/scalable/status/"*.svg \
+        "$pkgdir/usr/share/icons/Orangena/scalable/status/"
 
     # Orangena logo assets used by desktop widgets and assistant
     install -Dm644 "$startdir/branding/icon-white-64.png" "$pkgdir/usr/share/orangena/branding/icon-white-64.png"
