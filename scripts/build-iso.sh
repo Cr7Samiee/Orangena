@@ -116,7 +116,10 @@ Exec=sh -c 'if [ ! -f "$HOME/.config/.orangena-themed" ]; then plasma-apply-look
 OnlyShowIn=KDE;
 X-KDE-autostart-phase=1
 EOF
-echo '%wheel ALL=(ALL:ALL) NOPASSWD: ALL' > "$PROFILE_DIR/airootfs/etc/sudoers.d/orangena"
+cat > "$PROFILE_DIR/airootfs/etc/sudoers.d/orangena" <<'EOF'
+orangena ALL=(ALL:ALL) NOPASSWD: ALL
+%wheel ALL=(ALL:ALL) NOPASSWD: ALL
+EOF
 chmod 0440 "$PROFILE_DIR/airootfs/etc/sudoers.d/orangena"
 if [ -f "$PROFILE_DIR/profiledef.sh" ] && ! grep -q '"/home/orangena"' "$PROFILE_DIR/profiledef.sh"; then
     sed -i 's|^file_permissions=(|file_permissions=(\n  ["/home/orangena"]="1000:1000:0750"\n  ["/home/orangena/.config"]="1000:1000:0750"\n  ["/home/orangena/.config/autostart"]="1000:1000:0750"\n  ["/etc/sudoers.d/orangena"]="0:0:0440"|' "$PROFILE_DIR/profiledef.sh"
