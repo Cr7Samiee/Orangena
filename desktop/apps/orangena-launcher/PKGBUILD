@@ -1,0 +1,16 @@
+# Maintainer: Orangena Project <repo@orangena.local>
+pkgname=orangena-launcher
+pkgver=0.1
+pkgrel=1
+pkgdesc="Orangena full-screen application launcher with search and power actions"
+arch=('any')
+url="https://github.com/Cr7Samiee/Orangena"
+license=('GPL-3.0-or-later')
+depends=('qt6-declarative' 'kirigami' 'plasma5support' 'python' 'orangena-theme')
+
+package() {
+    install -Dm755 "$startdir/bin/orangena-launcher" "$pkgdir/usr/bin/orangena-launcher"
+    install -Dm755 "$startdir/bin/orangena-app-list" "$pkgdir/usr/bin/orangena-app-list"
+    install -Dm644 "$startdir/src/main.qml" "$pkgdir/usr/share/orangena/launcher/main.qml"
+    install -Dm644 "$startdir/orangena-launcher.desktop" "$pkgdir/usr/share/applications/orangena-launcher.desktop"
+}
