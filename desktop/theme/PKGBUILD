@@ -1,8 +1,8 @@
 # Maintainer: Orangena Project <repo@orangena.local>
 pkgname=orangena-theme
 pkgver=0.1
-pkgrel=4
-pkgdesc="Orangena orange-on-charcoal Plasma 6 global theme, icons, Dolphin, Konsole, and QML tokens"
+pkgrel=5
+pkgdesc="Orangena orange-on-charcoal Plasma 6 global theme, icons, Dolphin, Konsole, QML tokens, Plymouth + GRUB branding"
 arch=('any')
 url="https://github.com/Cr7Samiee/Orangena"
 license=('GPL-3.0-or-later')
@@ -32,6 +32,28 @@ package() {
     # Default KWin 3-dot window decoration (Aurorae) and theme config
     install -Dm644 "$startdir/kwin/kwinrc" "$pkgdir/usr/share/orangena/theme/kwinrc"
     install -Dm644 "$startdir/kwin/kwinrc" "$pkgdir/etc/skel/.config/kwinrc"
+
+    # /etc/skel kdeglobals — applied to every new user (including the install target user)
+    install -Dm644 /dev/stdin "$pkgdir/etc/skel/.config/kdeglobals" <<'EOF'
+[General]
+ColorScheme=Orangena
+LookAndFeelPackage=org.orangena.theme
+font=Inter,10,-1,5,50,0,0,0,0,0
+
+[Icons]
+Theme=Orangena
+EOF
+
+    # /etc/skel autostart — applies the Orangena look-and-feel on first login
+    install -d "$pkgdir/etc/skel/.config/autostart"
+    install -Dm644 /dev/stdin "$pkgdir/etc/skel/.config/autostart/orangena-apply-theme.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Apply Orangena Theme
+Exec=sh -c 'if [ ! -f "$HOME/.config/.orangena-themed" ]; then plasma-apply-lookandfeel --resetLayout -a org.orangena.theme && touch "$HOME/.config/.orangena-themed"; fi'
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=1
+EOF
 
     # Shared QML design tokens and orange button component
     install -Dm644 "$startdir/qml/qmldir" "$pkgdir/usr/lib/qt6/qml/org/orangena/theme/qmldir"
@@ -72,4 +94,16 @@ package() {
         "$pkgdir/usr/share/wallpapers/Orangena-Orange-Ember/metadata.json"
     install -Dm644 "$startdir/wallpapers/Orangena-Orange-Ember/contents/images/1920x1080.png" \
         "$pkgdir/usr/share/wallpapers/Orangena-Orange-Ember/contents/images/1920x1080.png"
+
+    # Plymouth boot splash theme (installed into the target system by this package)
+    install -d "$pkgdir/usr/share/plymouth/themes/orangena"
+    for f in "$startdir"/../../distro/plymouth/orangena/*; do
+        install -Dm644 "$f" "$pkgdir/usr/share/plymouth/themes/orangena/$(basename "$f")"
+    done
+
+    # GRUB theme assets (source for target post-install copy to /boot/grub/themes/)
+    install -d "$pkgdir/usr/share/orangena/grub/themes/orangena-theme"
+    for f in "$startdir"/../../distro/grub/orangena-theme/*; do
+        install -Dm644 "$f" "$pkgdir/usr/share/orangena/grub/themes/orangena-theme/$(basename "$f")"
+    done
 }

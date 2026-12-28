@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Orangena OS Installer
+Comment=Launch Orangena graphical setup wizard on live ISO boot
+Exec=orangena-installer
+Icon=system-software-install
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=2

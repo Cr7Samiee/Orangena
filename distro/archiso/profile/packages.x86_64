@@ -61,6 +61,9 @@ ollama
 # Media controls for Orangena Island (MPRIS)
 playerctl
 
+# Installer framework (used by orangena-installer CLI)
+archinstall
+
 # Archiso tools
 arch-install-scripts
 reflector

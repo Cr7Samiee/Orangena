@@ -217,6 +217,31 @@ Log in to the live desktop or run Archinstall to install to disk. First login ru
 
 The live ISO user is `orangena` (password `orangena`, passwordless `sudo`). For a fresh install, remove the ISO from the VM's optical drive before rebooting.
 
+### 5. Install to disk (Orangena Installer)
+
+On the live desktop, launch **Install Orangena** from the dock, desktop shortcut, or application menu. The installer is a terminal-based wizard (runs in Konsole) powered by [archinstall](https://github.com/archlinux/archinstall).
+
+It will prompt you for:
+
+- **Username** and **password** (the install target user gets passwordless `sudo`)
+- **Hostname** (e.g. `orangena`)
+- **Locale** and **keyboard layout**
+- **Timezone**
+- **Target disk** (detected via `lsblk`; all data on it will be wiped)
+- **LUKS encryption** (optional, for the root partition)
+- **Btrfs + Snapper** (enabled by default; enables snapshots and GRUB rollback)
+
+After you confirm, the installer:
+
+1. Generates a valid archinstall 4.5 config (1 MiB-aligned GPT partitions: 512 MiB EFI + Btrfs root with `@` and `@home` subvolumes)
+2. Validates it with `archinstall --dry-run`
+3. Runs `archinstall --config ... --silent` to perform the installation
+4. Runs post-install commands: copies `/etc/skel` configs into the user's home, sets passwordless sudo, installs the Orangena Plymouth theme and rebuilds initramfs, installs the Orangena GRUB theme and regenerates `grub.cfg`, cleans the live-only `[orangena]` repo entry from target `pacman.conf`, and enables SDDM/NetworkManager/sshd
+
+The config template lives at `/etc/orangena/installer-config.json` on the live ISO (installed by the `orangena-installer` package) and can be edited before running `archinstall` manually.
+
+When installation finishes, remove the ISO and reboot into the new system. First login applies the Orangena theme, dock, Island, and branding automatically.
+
 ## Configuring Orangena
 
 The desktop is **readymade on first login** — no System Settings changes are required. You should see:

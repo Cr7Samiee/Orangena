@@ -1,51 +1,142 @@
 {
-  "disc": [
-    {
-      "device": "/dev/sda",
-      "wipe_table": true,
-      "pttype": "gpt",
-      "partitions": [
-        {
-          "size": 1024,
-          "filesystem": "fat32",
-          "fstype": "EFI System",
-          "mountpoint": "/efi",
-          "encrypt": null
-        },
-        {
-          "size": 0,
-          "filesystem": "btrfs",
-          "fstype": "Linux filesystem",
-          "mountpoint": "/",
-          "encrypt": null
-        }
-      ]
+  "version": "0.1",
+  "script": "guided",
+  "locale_config": {
+    "kb_layout": "us",
+    "sys_lang": "en_US",
+    "sys_enc": "UTF-8",
+    "console_font": "default8x16"
+  },
+  "disk_config": {
+    "config_type": "default_layout",
+    "device_modifications": [
+      {
+        "device": "/dev/sda",
+        "wipe": true,
+        "partitions": [
+          {
+            "obj_id": "orangena-efi",
+            "status": "create",
+            "type": "primary",
+            "start": {
+              "value": 1,
+              "unit": "MiB",
+              "sector_size": {
+                "value": 512,
+                "unit": "B"
+              }
+            },
+            "size": {
+              "value": 512,
+              "unit": "MiB",
+              "sector_size": {
+                "value": 512,
+                "unit": "B"
+              }
+            },
+            "fs_type": "fat32",
+            "mountpoint": "/efi",
+            "mount_options": [],
+            "flags": ["esp"],
+            "dev_path": null,
+            "btrfs": []
+          },
+          {
+            "obj_id": "orangena-root",
+            "status": "create",
+            "type": "primary",
+            "start": {
+              "value": 513,
+              "unit": "MiB",
+              "sector_size": {
+                "value": 512,
+                "unit": "B"
+              }
+            },
+            "size": {
+              "value": 48487,
+              "unit": "MiB",
+              "sector_size": {
+                "value": 512,
+                "unit": "B"
+              }
+            },
+            "fs_type": "btrfs",
+            "mountpoint": null,
+            "mount_options": [],
+            "flags": [],
+            "dev_path": null,
+            "btrfs": [
+              {
+                "name": "@",
+                "mountpoint": "/"
+              },
+              {
+                "name": "@home",
+                "mountpoint": "/home"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "btrfs_options": {
+      "snapshot_config": {
+        "type": "Snapper"
+      }
     }
-  ],
-  "bootloader": "grub",
-  "target": "/dev/sda",
+  },
+  "profile_config": {
+    "profile": {
+      "main": "Desktop",
+      "details": ["KDE Plasma"]
+    },
+    "gfx_driver": "All open-source",
+    "greeter": "sddm"
+  },
+  "mirror_config": {
+    "custom_repositories": [
+      {
+        "name": "orangena",
+        "url": "file:///opt/orangena/repo",
+        "sign_check": "Required",
+        "sign_option": "TrustAll"
+      }
+    ],
+    "custom_servers": [],
+    "mirror_regions": {},
+    "optional_repositories": []
+  },
+  "network_config": {
+    "type": "nm"
+  },
+  "bootloader_config": {
+    "bootloader": "Grub",
+    "uki": false,
+    "removable": false
+  },
   "hostname": "orangena",
-  "rootpw": "",
-  "locale": "en_US.UTF-8",
-  "keyboard": "us",
-  "timezone": "UTC",
-  "mirror": "https://mirror.rackspace.com/archlinux/$repo/os/$arch",
-  "users": [
-    {
-      "username": "orangena",
-      "password": "",
-      "shell": "/bin/bash",
-      "groups": ["wheel"],
-      "sudo": true
-    }
-  ],
   "kernels": ["linux"],
-  "extra_packages": [
-    "base",
-    "base-devel",
-    "btrfs-progs",
+  "packages": [
+    "orangena-theme",
+    "orangena-sddm",
+    "orangena-qml-components",
+    "orangena-plasmoid-island",
+    "orangena-plasmoid-dock",
+    "orangena-plasmoid-clock",
+    "orangena-plasmoid-start",
+    "orangena-plasmoid-overview",
+    "orangena-assistant",
+    "orangena-launcher",
+    "orangena-recovery",
+    "orangena-app-manager",
+    "orangena-devenv",
+    "orangena-monitor",
+    "orangena-privacy",
+    "playerctl",
     "snapper",
     "grub-btrfs",
+    "inotify-tools",
     "networkmanager",
     "openssh",
     "vim",
@@ -53,25 +144,28 @@
     "git",
     "curl",
     "wget",
-    "reflector"
+    "reflector",
+    "plymouth"
   ],
+  "pacman_config": {
+    "color": true,
+    "parallel_downloads": 5
+  },
+  "swap": {
+    "enabled": false,
+    "algorithm": "zstd"
+  },
   "services": [
     "NetworkManager",
     "sshd",
-    "grub-btrfsd",
-    "snapper-timeline",
-    "snapper-cleanup"
+    "snapper-timeline.timer",
+    "snapper-cleanup.timer",
+    "grub-btrfsd.service",
+    "display-manager"
   ],
-  "profile": "minimal",
-  "enable_network": true,
-  "cfg_pacman_use_mirrorlist": true,
-  "cfg_pacman_parallel_downloads": true,
-  "cfg_mkinitcpio_conf": "MODULES=(btrfs)",
   "custom_commands": [
-    "mkdir -p /etc/snapper/configs",
-    "snapper -c root create-config /",
-    "systemctl enable grub-btrfs.path",
-    "systemctl enable grub-btrfs.service",
-    "grub-mkconfig -o /boot/grub/grub.cfg"
-  ]
+    "# Copy /etc/skel configs into the target user's home and fix ownership\ncp -a /etc/skel/. /home/orangena/\nchown -R orangena:orangena /home/orangena\nchmod 700 /home/orangena\n\n# Override archinstall sudoers with passwordless sudo for the Orangena user\necho 'orangena ALL=(ALL:ALL) NOPASSWD: ALL' > /etc/sudoers.d/00_orangena\nchmod 0440 /etc/sudoers.d/00_orangena\n\n# Install Orangena Plymouth theme and rebuild initramfs\nplymouth-set-default-theme orangena\nmkinitcpio -P\n\n# Install Orangena GRUB theme and regenerate GRUB config\nmkdir -p /boot/grub/themes\ncp -r /usr/share/orangena/grub/themes/orangena-theme /boot/grub/themes/\nif grep -q '^GRUB_THEME=' /etc/default/grub; then\n  sed -i 's|^GRUB_THEME=.*|GRUB_THEME=\"/boot/grub/themes/orangena-theme/theme.txt\"|' /etc/default/grub\nelse\n  echo 'GRUB_THEME=\"/boot/grub/themes/orangena-theme/theme.txt\"' >> /etc/default/grub\nfi\ngrep -q '^GRUB_GFXMODE=' /etc/default/grub || echo 'GRUB_GFXMODE=1024x768' >> /etc/default/grub\ngrep -q '^GRUB_GFXPAYLOAD_LINUX=' /etc/default/grub || echo 'GRUB_GFXPAYLOAD_LINUX=keep' >> /etc/default/grub\ngrub-mkconfig -o /boot/grub/grub.cfg\n\n# Remove live-only [orangena] repo from target pacman.conf (file:///opt/orangena/repo does not exist in target)\nsed -i '/^\\[orangena\\]$/,+2d' /etc/pacman.conf\n\n# Ensure sddm and NetworkManager are enabled\nsystemctl enable sddm.service\nsystemctl enable NetworkManager.service\nsystemctl enable sshd.service"
+  ],
+  "timezone": "UTC",
+  "ntp": true
 }

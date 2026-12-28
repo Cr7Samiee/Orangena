@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Install Orangena OS
+Comment=Graphical setup wizard for Orangena OS
+Exec=orangena-installer
+Icon=system-software-install
+Terminal=false
+Categories=System;

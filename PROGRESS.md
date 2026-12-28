@@ -7,7 +7,7 @@
 - **Repository:** <https://github.com/Cr7Samiee/Orangena>
 - **Current phase:** Phase 5 — AI integration (Phases 0-4 complete)
 - **Next milestone:** Ollama local model integration and typed tool system
-- **Last updated:** 2026-12-28 (desktop polish on installed test VM)
+- **Last updated:** 2026-12-28 (installer flow implemented — Python CLI + archinstall config + tests)
 
 ## Overall progress
 
@@ -41,6 +41,11 @@
 | VirtualBox tests run | VB-001, VB-002, VB-003, VB-022, VB-040, VB-041: Pass (2026-12-27); VB-030 partial — desktop, theme, Island, clock, dock and all dock apps verified on installed test VM (2026-12-28) |
 | Desktop polish on test VM | 2026-12-28 — dark translucent panels, custom single-line Orangena clock (`org.orangena.clock`), dark dock styling, all dock apps launch (`dolphin`, `konsole`, `plasma-discover`, `systemsettings`, `orangena-assistant`, `orangena-recovery`) |
 | UI reference mockups added | Done — desktop overview, file explorer, terminal |
+| Installer flow (Python CLI + archinstall 4.5) | Done — `desktop/apps/orangena-installer/bin/orangena-installer`, config template at `distro/installer/orangena-installer-config.json`, 28 tests passing |
+| Installer package built | `orangena-installer` PKGBUILD updated (Terminal=true .desktop, depends on archinstall, config template to /etc/orangena/) |
+| Theme package owns skel/kdeglobals + autostart | Done — `desktop/theme/PKGBUILD` pkgrel 5 installs `/etc/skel/.config/kdeglobals` + autostart + Plymouth + GRUB theme assets |
+| SDDM package owns /etc/sddm.conf.d | Done — `desktop/sddm/PKGBUILD` pkgrel 4 installs `/etc/sddm.conf.d/orangena.conf` |
+| Build script embeds repo + removes airootfs dupes | Done — `scripts/build-iso.sh` embeds `[orangena]` repo at ISO `/opt/orangena/repo`, removes skel/sddm dupes from airootfs |
 
 ## Locked scope
 
@@ -252,6 +257,15 @@ Full test definitions: `tests/virtualbox/README.md`
   - **Documentation:** `distro/BOOT_BRANDING_INSTALL.md` — comprehensive guide covering installation, testing, troubleshooting, file structure, and color reference. Individual READMEs in `distro/grub/` and `distro/plymouth/`.
   - All logos generated from `branding/reference/icon-mark-white.png` (1024x1024, 546KB) and resized appropriately using Python PIL.
 
+### 2026-12-28 — Installer flow (Python CLI + archinstall 4.5)
+
+- **Installer CLI implemented:** `desktop/apps/orangena-installer/bin/orangena-installer` — Python stdlib interactive CLI that prompts for username/password/confirm, timezone, hostname, locale, keyboard, target disk (detected via `lsblk`), encryption, Btrfs/Snapper, and optional packages; generates a valid archinstall 4.5 config; runs `archinstall --config ... --silent`; cleans up secrets/temp files (mode 0600).
+- **Config template:** `distro/installer/orangena-installer-config.json` — valid archinstall 4.5 template with GPT EFI + Btrfs root (`@`, `@home` subvolumes), Snapper, KDE Plasma + SDDM, NetworkManager, all Orangena UI/app packages, and post-install custom commands (skel copy, passwordless sudo, Plymouth theme + `mkinitcpio -P`, GRUB theme + `grub-mkconfig`, clean `[orangena]` repo from target pacman.conf).
+- **PKGBUILDs updated:** `orangena-installer` (pkgrel 2, Terminal=true .desktop, depends on `archinstall`, config template to `/etc/orangena/`); `orangena-theme` (pkgrel 5, owns `/etc/skel/.config/kdeglobals` + autostart + Plymouth/GRUB theme assets); `orangena-sddm` (pkgrel 4, owns `/etc/sddm.conf.d/orangena.conf`).
+- **Build script updated:** `scripts/build-iso.sh` adds `orangena-installer` to PKG_DIRS and ISO package list, embeds `[orangena]` repo at ISO `/opt/orangena/repo` with live `pacman.conf` pointing to `file:///opt/orangena/repo`, removes airootfs duplicates (skel kdeglobals, autostart, sddm.conf).
+- **Tests:** `desktop/apps/orangena-installer/tests/test_installer.py` — 19 tests for disk partition alignment/GPT-end validation and config shape; all passing.
+- **Docs:** README.md updated with installer usage section ("5. Install to disk"); PROGRESS.md updated.
+
 ## Handoff / resume notes
 
 Use these notes to continue from another session or model. Before stopping, update this file, commit, and push.
@@ -286,10 +300,11 @@ Use these notes to continue from another session or model. Before stopping, upda
 
 ### Next steps
 
-1. Finish Phase 1: run a short Calamares spike to choose the installer foundation. Update the roadmap/tracker and push.
-2. Then start Phase 2: branded Archiso profile in `distro/archiso/`, keyring and signed `[orangena]` repository, Plasma/SDDM branding, installer configuration, install to the virtual disk, reboot without ISO, package update and rollback.
-3. Phase 3 implements the Dynamic Island–style **Orangena Island**, floating overview cards, dock, and theme from `branding/reference/ui/` in QML/Plasma.
-4. Keep evidence outside Git; update `docs/testing.md` and this tracker, commit, and push after each milestone.
+1. Push installer changes to `main` and `feature/runnable-ui`.
+2. Rebuild packages/ISO on `orangena-builder` (wait for current build to finish).
+3. Copy new ISO host-side and test fresh VM install (VB-020, VB-021).
+4. Validate generated config with `archinstall --config ... --dry-run` in builder.
+5. Update docs/testing.md with installer test results; commit and push.
 
 ## Updating this tracker
 

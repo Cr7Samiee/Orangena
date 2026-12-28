@@ -1,15 +1,24 @@
 # Maintainer: Orangena Project <repo@orangena.local>
 pkgname=orangena-installer
 pkgver=0.1
-pkgrel=1
-pkgdesc="Orangena graphical first-time setup wizard (Kirigami / Archinstall)"
+pkgrel=2
+pkgdesc="Orangena interactive terminal installer (archinstall backend)"
 arch=('any')
 url="https://github.com/Cr7Samiee/Orangena"
 license=('GPL-3.0-or-later')
-depends=('qt6-declarative' 'kirigami' 'archinstall')
+depends=('archinstall')
+optdepends=('btrfs-progs: Btrfs filesystem support'
+            'plymouth: boot splash theme')
 
 package() {
+    # Install the Python CLI installer
     install -Dm755 "$startdir/bin/orangena-installer" "$pkgdir/usr/bin/orangena-installer"
-    install -Dm644 "$startdir/src/main.qml" "$pkgdir/usr/share/orangena/installer/main.qml"
-    install -Dm644 "$startdir/orangena-installer.desktop" "$pkgdir/usr/share/applications/orangena-installer.desktop"
+
+    # Install the archinstall config template for reference / editing
+    install -Dm644 "$startdir/../installer/orangena-installer-config.json" \
+        "$pkgdir/etc/orangena/installer-config.json"
+
+    # Install .desktop entry (Terminal=true -> runs in a terminal emulator)
+    install -Dm644 "$startdir/orangena-installer.desktop" \
+        "$pkgdir/usr/share/applications/orangena-installer.desktop"
 }

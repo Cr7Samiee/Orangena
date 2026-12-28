@@ -1,8 +1,8 @@
 [Desktop Entry]
 Name=Install Orangena
-Comment=Graphical setup wizard for Orangena OS
+Comment=Interactive installer for Orangena OS (archinstall backend)
 Exec=orangena-installer
 Icon=system-software-install
-Terminal=false
+Terminal=true
 Type=Application
-Categories=System;
+Categories=System;Settings;

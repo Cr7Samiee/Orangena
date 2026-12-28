@@ -26,6 +26,7 @@ PKG_DIRS=(
     "desktop/apps/orangena-assistant"
     "desktop/apps/orangena-launcher"
     "desktop/apps/orangena-recovery"
+    "desktop/apps/orangena-installer"
 )
 
 for dir in "${PKG_DIRS[@]}"; do
@@ -56,7 +57,7 @@ cp -r "$RELENG_DIR" "$PROFILE_DIR"
 # Merge Orangena package list + Orangena custom packages (and remove conflicting -nox guest pkg)
 sed -i '/^virtualbox-guest-utils-nox$/d' "$PROFILE_DIR/packages.x86_64"
 cat "$REPO_ROOT/distro/archiso/profile/packages.x86_64" >> "$PROFILE_DIR/packages.x86_64"
-for pkg in orangena-qml-components orangena-theme orangena-sddm orangena-plasmoid-island orangena-plasmoid-dock orangena-plasmoid-clock orangena-plasmoid-start orangena-plasmoid-overview orangena-assistant orangena-launcher orangena-recovery; do
+for pkg in orangena-qml-components orangena-theme orangena-sddm orangena-plasmoid-island orangena-plasmoid-dock orangena-plasmoid-clock orangena-plasmoid-start orangena-plasmoid-overview orangena-assistant orangena-launcher orangena-recovery orangena-installer; do
     echo "$pkg" >> "$PROFILE_DIR/packages.x86_64"
 done
 
@@ -69,6 +70,12 @@ SigLevel = Optional TrustAll
 Server = file://$LOCAL_REPO
 EOF
 fi
+
+# Remove installed-system duplicates from airootfs — these must come from packages,
+# not from the live-media overlay (distro/README.md rule #1).
+rm -f "$REPO_ROOT/distro/archiso/profile/airootfs/etc/skel/.config/kdeglobals"
+rm -f "$REPO_ROOT/distro/archiso/profile/airootfs/etc/skel/.config/autostart/orangena-apply-theme.desktop"
+rm -f "$REPO_ROOT/distro/archiso/profile/airootfs/etc/sddm.conf.d/orangena.conf"
 
 # Copy airootfs overlays and boot branding (GRUB + Plymouth)
 cp -a "$REPO_ROOT/distro/archiso/profile/airootfs/." "$PROFILE_DIR/airootfs/"
@@ -153,6 +160,35 @@ cp -r "$REPO_ROOT/distro/grub/orangena-theme" "$PROFILE_DIR/airootfs/boot/grub/t
 # Copy custom GRUB configuration with correct paths
 mkdir -p "$PROFILE_DIR/grub"
 cp "$REPO_ROOT/distro/archiso/profile/grub/grub.cfg" "$PROFILE_DIR/grub/"
+
+# Embed the built [orangena] repository into the live ISO so that
+# the live session and archinstall can resolve Orangena packages.
+# The target system's pacman.conf is cleaned up by post-install custom commands.
+mkdir -p "$PROFILE_DIR/airootfs/opt/orangena/repo"
+cp -f "$LOCAL_REPO"/*.pkg.tar.zst "$PROFILE_DIR/airootfs/opt/orangena/repo/"
+cp -f "$LOCAL_REPO"/orangena.db* "$PROFILE_DIR/airootfs/opt/orangena/repo/" 2>/dev/null || true
+cp -f "$LOCAL_REPO"/orangena.files* "$PROFILE_DIR/airootfs/opt/orangena/repo/" 2>/dev/null || true
+
+# Live ISO pacman.conf must point at the embedded repo (file:///opt/orangena/repo),
+# not at the builder's $LOCAL_REPO which does not exist inside the ISO.
+cat > "$PROFILE_DIR/airootfs/etc/pacman.conf" <<'EOF'
+[options]
+HoldPkg     = pacman glibc
+Architecture = auto
+Color
+ILoveCandy
+ParallelDownloads = 5
+
+[core]
+Include = /etc/pacman.d/mirrorlist
+
+[extra]
+Include = /etc/pacman.d/mirrorlist
+
+[orangena]
+SigLevel = Optional TrustAll
+Server = file:///opt/orangena/repo
+EOF
 
 # Ensure output ISO is named orangena-0.1-x86_64.iso
 if [ -f "$PROFILE_DIR/profiledef.sh" ]; then
