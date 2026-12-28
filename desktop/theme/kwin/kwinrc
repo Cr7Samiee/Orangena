@@ -6,6 +6,7 @@ ButtonsOnRight=
 CustomButtonPositions=true
 library=org.kde.kwin.aurorae.v2
 theme=__aurorae__svg__Orangena
+ButtonSize=Medium
 
 [Windows]
 FocusStealingPreventionLevel=0
