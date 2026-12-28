@@ -1,7 +1,7 @@
 // Orangena Plasma 6 Desktop Layout Script
-// Top: 3 floating Orangena pills (left clock, center Island, right tray).
-// Bottom: Windows-style taskbar — white orbital O Start button (opens the
-// Ubuntu-style Orangena Launcher) + Task Manager that stretches as apps open.
+// Matches desktop-overview.png: 3 floating top pills (left clock, center
+// Island, right tray) + centered floating bottom Orangena Dock with the
+// white orbital O Start button (opens the Ubuntu-style launcher) and quick apps.
 
 var topLeftPanel = new Panel("org.kde.panel");
 topLeftPanel.location = "top";
@@ -33,16 +33,13 @@ topRightPanel.addWidget("org.kde.plasma.systemtray");
 var bottomPanel = new Panel("org.kde.panel");
 bottomPanel.location = "bottom";
 bottomPanel.alignment = "center";
-bottomPanel.lengthMode = "MaximumLength";
-bottomPanel.height = 48;
-bottomPanel.floating = false;
+bottomPanel.lengthMode = "fit";
+bottomPanel.height = 68;
+bottomPanel.floating = true;
+bottomPanel.hiding = "none";
 
-// Left: White Orangena logo Start button — opens the Ubuntu-style launcher
-bottomPanel.addWidget("org.orangena.start");
-
-// Center-left: Task Manager — shows running apps (Firefox, Konsole, etc.)
-// and stretches along the taskbar as more apps open
-bottomPanel.addWidget("org.kde.plasma.taskmanager");
+// Centered floating dock: white logo Start button + quick apps + AI button
+bottomPanel.addWidget("org.orangena.dock");
 
 var allDesktops = desktops();
 for (var i = 0; i < allDesktops.length; i++) {

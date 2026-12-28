@@ -1,7 +1,7 @@
 # Maintainer: Orangena Project <repo@orangena.local>
 pkgname=orangena-theme
 pkgver=0.1
-pkgrel=3
+pkgrel=4
 pkgdesc="Orangena orange-on-charcoal Plasma 6 global theme, icons, Dolphin, Konsole, and QML tokens"
 arch=('any')
 url="https://github.com/Cr7Samiee/Orangena"
