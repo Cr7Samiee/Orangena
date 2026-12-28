@@ -1,12 +1,12 @@
 # Maintainer: Orangena Project <repo@orangena.local>
 pkgname=orangena-plasmoid-island
 pkgver=0.1
-pkgrel=2
+pkgrel=3
 pkgdesc="Orangena Island expandable top status pill for KDE Plasma 6"
 arch=('any')
 url="https://github.com/Cr7Samiee/Orangena"
 license=('GPL-3.0-or-later')
-depends=('plasma-desktop')
+depends=('plasma-desktop' 'playerctl')
 
 package() {
     local dest="$pkgdir/usr/share/plasma/plasmoids/org.orangena.island"

@@ -15,6 +15,7 @@ PlasmoidItem {
     id: root
 
     property bool isPlaying: false
+    property bool mediaAvailable: false
     property bool opaqueFallback: false
     property bool wifiEnabled: true
     property bool bluetoothEnabled: true
@@ -22,7 +23,7 @@ PlasmoidItem {
     property bool dndEnabled: false
     property string statusLabel: "AI • Ready"
     property string mediaTitle: "Media Ready"
-    property string mediaArtist: "Connect any media player (Firefox, VLC, Spotify)"
+    property string mediaArtist: "Connect any media player (Spotify, VLC, Firefox)"
     property string systemInfo: "Root subvolume: @ • Wayland / Plasma 6"
 
     P5Support.DataSource {
@@ -31,10 +32,21 @@ PlasmoidItem {
         connectedSources: []
         onNewData: function(sourceName, data) {
             var out = (data["stdout"] || "").trim()
-            if (sourceName.indexOf("playerctl metadata") !== -1 && out.length > 0) {
-                var parts = out.split("|")
-                root.mediaTitle = parts[0] || "Media Ready"
-                root.mediaArtist = parts[1] || "Playing via MPRIS"
+            if (sourceName.indexOf("playerctl metadata") !== -1) {
+                if (out.length > 0) {
+                    var parts = out.split("\n")[0].split("|")
+                    root.mediaTitle = (parts[0] || "").trim() || "Unknown Title"
+                    root.mediaArtist = (parts[1] || "").trim() || "Unknown Artist"
+                    root.isPlaying = ((parts[2] || "").trim() === "Playing")
+                    root.mediaAvailable = true
+                    root.statusLabel = root.isPlaying ? ("♪ " + root.mediaTitle) : "AI • Ready"
+                } else {
+                    root.isPlaying = false
+                    root.mediaAvailable = false
+                    root.mediaTitle = "Media Ready"
+                    root.mediaArtist = "Connect any media player (Spotify, VLC, Firefox)"
+                    root.statusLabel = "AI • Ready"
+                }
             } else if (sourceName.indexOf("uname -r") !== -1 && out.length > 0) {
                 root.systemInfo = out
             }
@@ -42,13 +54,26 @@ PlasmoidItem {
         }
     }
 
+    Timer {
+        interval: 1500
+        running: true
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: root.refreshLiveStatus()
+    }
+
+    Component.onCompleted: root.refreshSystemInfo()
+
     function runCmd(cmd) {
         // Plasma 5 Support executable engine splits arguments; run through sh -c
         cmdRunner.connectSource("sh -c '" + cmd + " >/dev/null 2>&1 &'")
     }
 
     function refreshLiveStatus() {
-        cmdRunner.connectSource("sh -c \"playerctl metadata --format '{{title}}|{{artist}}' 2>/dev/null || true\"")
+        cmdRunner.connectSource("sh -c \"playerctl metadata --format '{{title}}|{{artist}}|{{status}}' 2>/dev/null || true\"")
+    }
+
+    function refreshSystemInfo() {
         cmdRunner.connectSource("uname -r")
     }
 
@@ -130,6 +155,7 @@ PlasmoidItem {
                     root.expanded = !root.expanded
                     if (root.expanded) {
                         root.refreshLiveStatus()
+                        root.refreshSystemInfo()
                     }
                 }
             }

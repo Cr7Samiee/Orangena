@@ -58,6 +58,9 @@ python
 # Local AI (Llama)
 ollama
 
+# Media controls for Orangena Island (MPRIS)
+playerctl
+
 # Archiso tools
 arch-install-scripts
 reflector
