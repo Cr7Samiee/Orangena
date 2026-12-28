@@ -9,13 +9,13 @@ topLeftPanel.lengthMode = "fit";
 topLeftPanel.height = 44;
 topLeftPanel.floating = true;
 topLeftPanel.hiding = "none";
-topLeftPanel.addWidget("org.kde.plasma.digitalclock");
+topLeftPanel.addWidget("org.orangena.clock");
 
 var topCenterPanel = new Panel("org.kde.panel");
 topCenterPanel.location = "top";
 topCenterPanel.alignment = "center";
 topCenterPanel.lengthMode = "fit";
-topCenterPanel.height = 48;
+topCenterPanel.height = 44;
 topCenterPanel.floating = true;
 topCenterPanel.hiding = "none";
 topCenterPanel.addWidget("org.orangena.island");

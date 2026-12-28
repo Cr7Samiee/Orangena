@@ -7,13 +7,12 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import org.kde.plasma.plasmoid
+import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasma5support as P5Support
 
 PlasmoidItem {
     id: root
 
-    property bool expandedPanel: false
-    property string activeTab: "Music"
     property bool isPlaying: false
     property bool opaqueFallback: false
     property bool wifiEnabled: true
@@ -51,6 +50,7 @@ PlasmoidItem {
         cmdRunner.connectSource("uname -r")
     }
 
+    property string activeTab: "Music"
     readonly property color orangePrimary: "#FF8C00"
     readonly property color orangeHover: "#FFA333"
     readonly property color amberAccent: "#FFB347"
@@ -59,9 +59,7 @@ PlasmoidItem {
     readonly property color textPrimary: "#F5F1EA"
     readonly property color textMuted: "#B8AFA5"
 
-    implicitWidth: expandedPanel ? 540 : 280
-    implicitHeight: expandedPanel ? 250 : 48
-    preferredRepresentation: fullRepresentation
+    Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
 
     component IslandButton: QQC2.Button {
         id: btn
@@ -71,6 +69,8 @@ PlasmoidItem {
 
         implicitHeight: 30
         implicitWidth: Math.max(54, labelText.implicitWidth + 20)
+        Layout.preferredHeight: 30
+        Layout.minimumWidth: Math.max(54, labelText.implicitWidth + 20)
         hoverEnabled: true
         focusPolicy: Qt.StrongFocus
 
@@ -98,125 +98,134 @@ PlasmoidItem {
         }
     }
 
-    fullRepresentation: Item {
-        id: container
-        implicitWidth: root.expandedPanel ? 540 : 280
-        implicitHeight: root.expandedPanel ? 250 : 48
+    compactRepresentation: Item {
+        id: pillWrapper
+        implicitWidth: 260
+        implicitHeight: 40
+        Layout.minimumWidth: 240
+        Layout.preferredWidth: 260
+        Layout.preferredHeight: 40
 
-        Keys.onEscapePressed: root.expandedPanel = false
+        Rectangle {
+            id: topPill
+            anchors.centerIn: parent
+            width: Math.min(parent.width, 260)
+            height: 36
+            radius: 18
+            color: root.surfaceColor
+            border.width: 1
+            border.color: root.expanded ? root.orangePrimary : "#66FF8C00"
 
-        ColumnLayout {
-            anchors.fill: parent
-            spacing: 8
-
-            // Centered Top Pill (matches desktop-overview.png)
-            Rectangle {
-                id: topPill
-                Layout.alignment: Qt.AlignHCenter
-                Layout.preferredWidth: 260
-                Layout.preferredHeight: 40
-                radius: 20
-                color: root.surfaceColor
-                border.width: 1
-                border.color: root.expandedPanel ? root.orangePrimary : "#66FF8C00"
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        root.expandedPanel = !root.expandedPanel
-                        if (root.expandedPanel) {
-                            root.refreshLiveStatus()
-                        }
-                    }
-                }
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 14
-                    anchors.rightMargin: 14
-                    spacing: 10
-
-                    Rectangle {
-                        width: 20
-                        height: 20
-                        radius: 10
-                        color: "#22FF8C00"
-                        border.width: 1.5
-                        border.color: root.orangePrimary
-
-                        Rectangle {
-                            width: 7
-                            height: 7
-                            radius: 3.5
-                            color: root.orangePrimary
-                            anchors.centerIn: parent
-                        }
-                    }
-
-                    Text {
-                        text: "Orangena"
-                        font.family: "Inter"
-                        font.pixelSize: 13
-                        font.weight: Font.DemiBold
-                        color: root.textPrimary
-                    }
-
-                    Text {
-                        text: "•  " + root.statusLabel
-                        font.family: "Inter"
-                        font.pixelSize: 12
-                        color: root.amberAccent
-                        Layout.fillWidth: true
-                        elide: Text.ElideRight
-                    }
-
-                    Text {
-                        text: root.expandedPanel ? "▲" : "▼"
-                        font.pixelSize: 10
-                        color: root.orangePrimary
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: {
+                    root.expanded = !root.expanded
+                    if (root.expanded) {
+                        root.refreshLiveStatus()
                     }
                 }
             }
 
-            // Expandable 6-Tab Card
-            Rectangle {
-                id: expandedCard
-                visible: root.expandedPanel
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                radius: 18
-                color: root.surfaceColor
-                border.width: 1
-                border.color: "#88FF8C00"
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 14
+                anchors.rightMargin: 14
+                spacing: 10
 
-                ColumnLayout {
-                    anchors.fill: parent
-                    anchors.margins: 14
-                    spacing: 12
+                Rectangle {
+                    width: 18
+                    height: 18
+                    radius: 9
+                    color: "#22FF8C00"
+                    border.width: 1.5
+                    border.color: root.orangePrimary
 
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: 6
+                    Rectangle {
+                        width: 6
+                        height: 6
+                        radius: 3
+                        color: root.orangePrimary
+                        anchors.centerIn: parent
+                    }
+                }
 
-                        Repeater {
-                            model: ["Music", "Alerts", "AI", "System", "Downloads", "Controls"]
-                            delegate: IslandButton {
-                                text: modelData
-                                active: root.activeTab === modelData
-                                onClicked: root.activeTab = modelData
-                            }
-                        }
+                Text {
+                    text: "Orangena"
+                    font.family: "Inter"
+                    font.pixelSize: 13
+                    font.weight: Font.DemiBold
+                    color: root.textPrimary
+                }
 
-                        Item { Layout.fillWidth: true }
+                Text {
+                    text: "•  " + root.statusLabel
+                    font.family: "Inter"
+                    font.pixelSize: 12
+                    color: root.amberAccent
+                    Layout.fillWidth: true
+                    elide: Text.ElideRight
+                }
 
-                        IslandButton {
-                            text: "✕"
-                            implicitWidth: 30
-                            implicitHeight: 30
-                            onClicked: root.expandedPanel = false
+                Text {
+                    text: root.expanded ? "▲" : "▼"
+                    font.pixelSize: 10
+                    color: root.orangePrimary
+                }
+            }
+        }
+    }
+
+    fullRepresentation: Item {
+        id: container
+        implicitWidth: 580
+        implicitHeight: 220
+        Layout.minimumWidth: 560
+        Layout.minimumHeight: 210
+        Layout.preferredWidth: 580
+        Layout.preferredHeight: 220
+
+        Keys.onEscapePressed: root.expanded = false
+
+        // Expandable 6-Tab Card
+        Rectangle {
+            id: expandedCard
+            anchors.fill: parent
+            radius: 18
+            color: root.surfaceColor
+            border.width: 1
+            border.color: "#88FF8C00"
+            clip: true
+
+            ColumnLayout {
+                anchors.fill: parent
+                anchors.margins: 14
+                spacing: 12
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 6
+
+                    Repeater {
+                        model: ["Music", "Alerts", "AI", "System", "Downloads", "Controls"]
+                        delegate: IslandButton {
+                            text: modelData
+                            active: root.activeTab === modelData
+                            onClicked: root.activeTab = modelData
                         }
                     }
+
+                    Item { Layout.fillWidth: true }
+
+                    IslandButton {
+                        text: "✕"
+                        implicitWidth: 30
+                        implicitHeight: 30
+                        Layout.minimumWidth: 30
+                        Layout.preferredWidth: 30
+                        onClicked: root.expanded = false
+                    }
+                }
 
                     // Music
                     RowLayout {
@@ -414,4 +423,3 @@ PlasmoidItem {
             }
         }
     }
-}

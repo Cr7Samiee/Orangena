@@ -6,11 +6,12 @@ pkgdesc="Orangena System Recovery Center — snapshot, rollback, and repair work
 arch=('any')
 url="https://github.com/Cr7Samiee/Orangena"
 license=('GPL')
-depends=('qt6-base' 'kirigami' 'qt6-declarative' 'snapper' 'grub-btrfs' 'polkit')
+depends=('qt6-base' 'kirigami' 'qt6-declarative' 'snapper' 'grub-btrfs' 'polkit' 'orangena-qml-components')
 makedepends=()
 
 package() {
     install -d "${pkgdir}/usr/share/orangena/recovery"
+    install -Dm755 "${startdir}/bin/orangena-recovery" "${pkgdir}/usr/bin/orangena-recovery"
     install -Dm644 "${startdir}/src/main.qml" "${pkgdir}/usr/share/orangena/recovery/main.qml"
     install -Dm755 "${startdir}/src/recovery_backend.py" "${pkgdir}/usr/share/orangena/recovery/recovery_backend.py"
 
@@ -23,7 +24,7 @@ Comment=Snapshot, rollback, and system repair
 Icon=org.orangena.recovery
 Type=Application
 Categories=System;Settings;
-Exec=qml6 /usr/share/orangena/recovery/main.qml
+Exec=orangena-recovery
 X-KDE-PluginInfo-Author=Orangena Project
 X-KDE-PluginInfo-Email=repo@orangena.local
 X-KDE-PluginInfo-Name=org.orangena.recovery

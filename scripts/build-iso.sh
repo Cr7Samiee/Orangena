@@ -15,10 +15,12 @@ echo "=== 1. Building Orangena packages ==="
 mkdir -p "$LOCAL_REPO"
 
 PKG_DIRS=(
+    "desktop/shared"
     "desktop/theme"
     "desktop/sddm"
     "desktop/plasmoids/orangena-island"
     "desktop/plasmoids/orangena-dock"
+    "desktop/plasmoids/orangena-clock"
     "desktop/plasmoids/orangena-overview"
     "desktop/apps/orangena-assistant"
     "desktop/apps/orangena-recovery"
@@ -37,14 +39,22 @@ echo "=== 2. Updating [orangena] repository database ==="
 repo-add "$LOCAL_REPO/orangena.db.tar.gz" "$LOCAL_REPO"/*.pkg.tar.zst
 
 echo "=== 3. Preparing Archiso profile ==="
-sudo rm -rf "$WORK_DIR"
+if [ -d "$WORK_DIR" ]; then
+    sudo umount -Rl "$WORK_DIR/work/x86_64/airootfs/proc" "$WORK_DIR/work/x86_64/airootfs" 2>/dev/null || true
+    sudo rm -rf "$WORK_DIR" 2>/dev/null || true
+    if [ -d "$WORK_DIR" ]; then
+        WORK_DIR="${WORK_DIR}-$(date +%s)"
+        PROFILE_DIR="$WORK_DIR/orangena-profile"
+        echo "Using fresh work dir: $WORK_DIR"
+    fi
+fi
 mkdir -p "$WORK_DIR" "$OUT_DIR"
 cp -r "$RELENG_DIR" "$PROFILE_DIR"
 
 # Merge Orangena package list + Orangena custom packages (and remove conflicting -nox guest pkg)
 sed -i '/^virtualbox-guest-utils-nox$/d' "$PROFILE_DIR/packages.x86_64"
 cat "$REPO_ROOT/distro/archiso/profile/packages.x86_64" >> "$PROFILE_DIR/packages.x86_64"
-for pkg in orangena-theme orangena-sddm orangena-plasmoid-island orangena-plasmoid-dock orangena-plasmoid-overview orangena-assistant orangena-recovery; do
+for pkg in orangena-qml-components orangena-theme orangena-sddm orangena-plasmoid-island orangena-plasmoid-dock orangena-plasmoid-clock orangena-plasmoid-overview orangena-assistant orangena-recovery; do
     echo "$pkg" >> "$PROFILE_DIR/packages.x86_64"
 done
 
@@ -60,16 +70,90 @@ fi
 
 # Copy airootfs overlays and boot branding (GRUB + Plymouth)
 cp -a "$REPO_ROOT/distro/archiso/profile/airootfs/." "$PROFILE_DIR/airootfs/"
-mkdir -p "$PROFILE_DIR/airootfs/boot/grub/themes" "$PROFILE_DIR/airootfs/usr/share/plymouth/themes"
-cp -r "$REPO_ROOT/distro/grub/orangena-theme" "$PROFILE_DIR/airootfs/boot/grub/themes/"
+
+# Remove releng tty1 autologin so it does not conflict with SDDM
+rm -f "$PROFILE_DIR/airootfs/etc/systemd/system/getty@tty1.service.d/autologin.conf"
+
+# Inject 'plymouth' hook after 'udev' while preserving archiso live-boot hooks
+MKINIT_ARCHISO="$PROFILE_DIR/airootfs/etc/mkinitcpio.conf.d/archiso.conf"
+if [ -f "$MKINIT_ARCHISO" ]; then
+    if ! grep -q '\bplymouth\b' "$MKINIT_ARCHISO"; then
+        sed -i 's/\budev\b/udev plymouth/' "$MKINIT_ARCHISO"
+    fi
+elif [ -f "$PROFILE_DIR/airootfs/etc/mkinitcpio.conf" ]; then
+    if ! grep -q '\bplymouth\b' "$PROFILE_DIR/airootfs/etc/mkinitcpio.conf"; then
+        sed -i 's/\budev\b/udev plymouth/' "$PROFILE_DIR/airootfs/etc/mkinitcpio.conf"
+    fi
+fi
+
+# Create live user 'orangena' (password: orangena) with sudo access for SDDM/Plasma
+if ! grep -q '^orangena:' "$PROFILE_DIR/airootfs/etc/passwd" 2>/dev/null; then
+    echo 'orangena:x:1000:1000:Orangena Live User:/home/orangena:/bin/bash' >> "$PROFILE_DIR/airootfs/etc/passwd"
+fi
+if ! grep -q '^orangena:' "$PROFILE_DIR/airootfs/etc/group" 2>/dev/null; then
+    echo 'orangena:x:1000:' >> "$PROFILE_DIR/airootfs/etc/group"
+fi
+for grp in wheel video audio input storage; do
+    if grep -q "^${grp}:" "$PROFILE_DIR/airootfs/etc/group" 2>/dev/null; then
+        sed -i "/^${grp}:/ { /orangena/! s/\$/orangena/; s/:orangena$/:orangena/; s/\([^:]\)orangena$/\1,orangena/ }" "$PROFILE_DIR/airootfs/etc/group"
+    fi
+done
+if ! grep -q '^orangena:' "$PROFILE_DIR/airootfs/etc/shadow" 2>/dev/null; then
+    ORANGENA_HASH="$(openssl passwd -6 'orangena')"
+    echo "orangena:${ORANGENA_HASH}:19800:0:99999:7:::" >> "$PROFILE_DIR/airootfs/etc/shadow"
+fi
+if [ -f "$PROFILE_DIR/airootfs/etc/gshadow" ] && ! grep -q '^orangena:' "$PROFILE_DIR/airootfs/etc/gshadow" 2>/dev/null; then
+    echo 'orangena:!::' >> "$PROFILE_DIR/airootfs/etc/gshadow"
+fi
+mkdir -p "$PROFILE_DIR/airootfs/home/orangena/.config/autostart" "$PROFILE_DIR/airootfs/etc/sudoers.d"
+cat > "$PROFILE_DIR/airootfs/home/orangena/.config/autostart/orangena-apply-theme.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Apply Orangena Theme
+Exec=sh -c 'if [ ! -f "$HOME/.config/.orangena-themed" ]; then plasma-apply-lookandfeel --resetLayout -a org.orangena.theme && touch "$HOME/.config/.orangena-themed"; fi'
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=1
+EOF
+echo '%wheel ALL=(ALL:ALL) NOPASSWD: ALL' > "$PROFILE_DIR/airootfs/etc/sudoers.d/orangena"
+chmod 0440 "$PROFILE_DIR/airootfs/etc/sudoers.d/orangena"
+if [ -f "$PROFILE_DIR/profiledef.sh" ] && ! grep -q '"/home/orangena"' "$PROFILE_DIR/profiledef.sh"; then
+    sed -i 's|^file_permissions=(|file_permissions=(\n  ["/home/orangena"]="1000:1000:0750"\n  ["/home/orangena/.config"]="1000:1000:0750"\n  ["/home/orangena/.config/autostart"]="1000:1000:0750"\n  ["/etc/sudoers.d/orangena"]="0:0:0440"|' "$PROFILE_DIR/profiledef.sh"
+fi
+
+# Ensure UEFI systemd-boot entries include Plymouth splash + nomodeset for VirtualBox/Hyper-V compatibility
+for entry in "$PROFILE_DIR"/efiboot/loader/entries/*.conf; do
+    if [ -f "$entry" ]; then
+        if ! grep -q '\bsplash\b' "$entry"; then
+            sed -i '/^options / s/$/ quiet splash loglevel=3 vt.global_cursor_default=0/' "$entry"
+        fi
+        if ! grep -q '\bnomodeset\b' "$entry"; then
+            sed -i '/^options / s/$/ nomodeset/' "$entry"
+        fi
+    fi
+done
+
+# Copy Plymouth theme to installed system location
+mkdir -p "$PROFILE_DIR/airootfs/usr/share/plymouth/themes"
 cp -r "$REPO_ROOT/distro/plymouth/orangena" "$PROFILE_DIR/airootfs/usr/share/plymouth/themes/"
 
-# Enable SDDM and NetworkManager in live ISO
-mkdir -p "$PROFILE_DIR/airootfs/etc/systemd/system/multi-user.target.wants"
-ln -sf /usr/lib/systemd/system/NetworkManager.service \
-    "$PROFILE_DIR/airootfs/etc/systemd/system/multi-user.target.wants/NetworkManager.service"
-ln -sf /usr/lib/systemd/system/sddm.service \
-    "$PROFILE_DIR/airootfs/etc/systemd/system/display-manager.service"
+# Copy GRUB theme to boot partition (for ISO's own GRUB menu)
+mkdir -p "$PROFILE_DIR/grub/themes" "$PROFILE_DIR/efiboot/loader/grub/themes"
+cp -r "$REPO_ROOT/distro/grub/orangena-theme" "$PROFILE_DIR/grub/themes/" 2>/dev/null || true
+cp -r "$REPO_ROOT/distro/grub/orangena-theme" "$PROFILE_DIR/efiboot/loader/grub/themes/" 2>/dev/null || true
+
+# Also copy to airootfs for installed system
+mkdir -p "$PROFILE_DIR/airootfs/boot/grub/themes"
+cp -r "$REPO_ROOT/distro/grub/orangena-theme" "$PROFILE_DIR/airootfs/boot/grub/themes/"
+
+# Copy custom GRUB configuration with correct paths
+mkdir -p "$PROFILE_DIR/grub"
+cp "$REPO_ROOT/distro/archiso/profile/grub/grub.cfg" "$PROFILE_DIR/grub/"
+
+# Ensure output ISO is named orangena-0.1-x86_64.iso
+if [ -f "$PROFILE_DIR/profiledef.sh" ]; then
+    sed -i 's/^iso_name=.*/iso_name="orangena"/' "$PROFILE_DIR/profiledef.sh"
+    sed -i 's/^iso_version=.*/iso_version="0.1"/' "$PROFILE_DIR/profiledef.sh"
+fi
 
 echo "=== 4. Building ISO with mkarchiso ==="
 sudo mkarchiso -v -w "$WORK_DIR/work" -o "$OUT_DIR" "$PROFILE_DIR"

@@ -11,6 +11,7 @@ depends=('plasma-desktop')
 package() {
     local lnf="$pkgdir/usr/share/plasma/look-and-feel/org.orangena.theme"
     install -Dm644 "$startdir/metadata.desktop" "$lnf/metadata.desktop"
+    install -Dm644 "$startdir/metadata.json" "$lnf/metadata.json"
     install -Dm644 "$startdir/plasma-layout.js" "$lnf/contents/layouts/org.kde.plasma.desktop-layout.js"
     install -Dm644 "$startdir/colors/orangena.colors" "$pkgdir/usr/share/color-schemes/orangena.colors"
 

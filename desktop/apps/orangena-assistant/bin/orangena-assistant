@@ -1,3 +1,23 @@
 #!/usr/bin/env bash
 set -euo pipefail
-exec qml6 /usr/share/orangena/assistant/main.qml "$@"
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+BACKEND_PY="/usr/share/orangena/assistant/assistant_backend.py"
+MAIN_QML="/usr/share/orangena/assistant/main.qml"
+
+if [[ ! -f "$BACKEND_PY" && -f "$SCRIPT_DIR/../src/assistant_backend.py" ]]; then
+    BACKEND_PY="$SCRIPT_DIR/../src/assistant_backend.py"
+    MAIN_QML="$SCRIPT_DIR/../src/main.qml"
+fi
+
+PORT="${ORANGENA_ASSISTANT_PORT:-11435}"
+BACKEND_PID=""
+
+if command -v python3 >/dev/null 2>&1 && [[ -f "$BACKEND_PY" ]]; then
+    python3 "$BACKEND_PY" --serve --port "$PORT" >/dev/null 2>&1 &
+    BACKEND_PID=$!
+    trap 'if [[ -n "$BACKEND_PID" ]]; then kill "$BACKEND_PID" 2>/dev/null || true; fi' EXIT
+    sleep 0.25
+fi
+
+exec qml6 "$MAIN_QML" "$@"

@@ -13,7 +13,7 @@ QQC2.Button {
     property bool primary: true
     property bool pill: false
     property bool danger: false
-    property color customColor: ""
+    property color customColor: "transparent"
 
     implicitHeight: pill ? 32 : 38
     implicitWidth: Math.max(84, contentItem.implicitWidth + 24)
@@ -23,7 +23,7 @@ QQC2.Button {
     background: Rectangle {
         radius: control.pill ? 999 : 10
         color: {
-            if (control.customColor !== "") {
+            if (control.customColor.a > 0) {
                 return control.pressed ? Qt.darker(control.customColor, 1.2) : 
                        control.hovered ? Qt.lighter(control.customColor, 1.1) : 
                        control.customColor

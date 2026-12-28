@@ -3,7 +3,6 @@ BackgroundNormal=#1A1A1E
 ForegroundNormal=#FFFFFF
 DecorationFocus=#FF8C00
 DecorationHover=#FFB347
-DecorationHover=#FF8C00
 
 [Colors:Button]
 BackgroundNormal=#2A2A2E

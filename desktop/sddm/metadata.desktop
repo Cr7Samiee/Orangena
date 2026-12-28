@@ -1,0 +1,12 @@
+[SddmGreeterTheme]
+Name=Orangena
+Description=Orangena SDDM login theme with white orbital O boot mark
+Author=Orangena Project <repo@orangena.local>
+Copyright=(c) 2026 Orangena Project
+License=GPL-3.0-or-later
+Type=sddm-theme
+Version=1.0
+MainScript=main.qml
+ConfigFile=theme.conf
+TranslationsDirectory=.
+QtVersion=6

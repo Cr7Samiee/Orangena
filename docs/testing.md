@@ -124,3 +124,22 @@ The first build attempt was interrupted by an unexpected Windows host restart at
 - To test: reboot `orangena-test`, select the baseline snapshot from the GRUB "Arch Linux snapshots" submenu, verify the system boots read-only into the snapshot, then either reboot normally or run `snapper rollback` to make it permanent.
 
 **Evidence:** Test VM running at `orangena-test` (UUID `e4a11bc1-...`); GRUB config at `/boot/grub/grub.cfg` and `/boot/grub/grub-btrfs.cfg` inside the guest.
+
+### 2026-12-28 — Phase 3 desktop polish on installed test VM
+
+**Scope:** Verify the Orangena Plasma desktop look-and-feel and dock applications on the installed `orangena-test` VM. This was a manual deployment/verification on the test VM; packages and ISO have not yet been rebuilt from the updated sources.
+
+**Verified on `orangena-test` (SSH + VirtualBox screenshots):**
+
+- Plasma Wayland session running with `orangena` user; wallpaper, top-left clock pill, centered Orangena Island, top-right system tray, and bottom dock all render.
+- Dark theme applied (`ColorScheme=Orangena`, `[Theme] name=breeze-dark`); panels/dock use dark styling instead of default light Breeze.
+- New `org.orangena.clock` plasmoid deployed: single-line `Mon, Dec 28 • 04:33 AM` pill with Inter font and orange separator dot.
+- Missing applications installed/deployed on the test VM: `dolphin 26.12.0`, `konsole 26.12.0`, `discover` (provides `plasma-discover 6.8.4`), `systemsettings 6.8.4`, `orangena-assistant`, `orangena-recovery`, plus the shared `OrangenaComponents` QML module.
+- Fixed `desktop/shared/OrangenaButton.qml` invalid default color (`""` -> `"transparent"`), which previously prevented the whole `OrangenaComponents` module from loading and caused Recovery Center to exit immediately.
+- Launch smoke test with the user's Wayland session: all six dock commands (`dolphin`, `konsole`, `plasma-discover`, `systemsettings`, `orangena-assistant`, `orangena-recovery`) start and remain running (or hand off cleanly to an existing instance).
+- SDDM theme metadata (`metadata.desktop`, `theme.conf` `QtVersion=6`) and SDDM QML import fix remain in source with SDDM 0.21 / Qt 6 greeter.
+
+**Not yet verified / pending:**
+
+- Rebuild updated packages (`orangena-qml-components`, `orangena-theme`, `orangena-sddm`, `orangena-plasmoid-clock`, `orangena-assistant`, `orangena-recovery`) and refresh the signed repository on the builder VM.
+- Fresh-boot SDDM login to desktop from a clean snapshot (VB-030 full pass), then VB-010/VB-011/VB-012/VB-013/VB-020/VB-021/VB-050/VB-051/VB-060 and branded ISO validation.

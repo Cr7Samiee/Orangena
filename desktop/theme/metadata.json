@@ -1,0 +1,19 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "repo@orangena.local",
+                "Name": "Orangena Project"
+            }
+        ],
+        "Category": "",
+        "Description": "Orangena orange-on-charcoal Plasma 6 theme",
+        "Icon": "org.orangena.theme",
+        "Id": "org.orangena.theme",
+        "License": "GPL-3.0-or-later",
+        "Name": "Orangena Theme",
+        "Version": "0.1",
+        "Website": "https://github.com/Cr7Samiee/Orangena"
+    }
+}

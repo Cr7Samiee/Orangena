@@ -1,0 +1,17 @@
+# Maintainer: Orangena Project <repo@orangena.local>
+pkgname=orangena-qml-components
+pkgver=0.1
+pkgrel=1
+pkgdesc="Shared Orangena QML components (OrangenaComponents 1.0)"
+arch=('any')
+url="https://github.com/Cr7Samiee/Orangena"
+license=('GPL-3.0-or-later')
+depends=('qt6-declarative' 'kirigami')
+
+package() {
+    local dest="$pkgdir/usr/lib/qt6/qml/OrangenaComponents"
+    install -Dm644 "$startdir/qmldir" "$dest/qmldir"
+    install -Dm644 "$startdir/OrangenaColors.qml" "$dest/OrangenaColors.qml"
+    install -Dm644 "$startdir/OrangenaButton.qml" "$dest/OrangenaButton.qml"
+    install -Dm644 "$startdir/GlassCard.qml" "$dest/GlassCard.qml"
+}

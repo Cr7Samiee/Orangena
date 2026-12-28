@@ -23,6 +23,7 @@ powerdevil
 kscreen
 discover
 sddm
+xorg-server
 kwin
 kirigami
 qt6-declarative
@@ -53,6 +54,9 @@ git
 curl
 wget
 python
+
+# Local AI (Llama)
+ollama
 
 # Archiso tools
 arch-install-scripts

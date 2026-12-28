@@ -7,7 +7,7 @@
 - **Repository:** <https://github.com/Cr7Samiee/Orangena>
 - **Current phase:** Phase 5 — AI integration (Phases 0-4 complete)
 - **Next milestone:** Ollama local model integration and typed tool system
-- **Last updated:** 2026-12-27 (Phase 4 completion)
+- **Last updated:** 2026-12-28 (desktop polish on installed test VM)
 
 ## Overall progress
 
@@ -38,7 +38,8 @@
 | Archiso build dependencies | Installed inside builder (archiso 92-1) |
 | Arch ISO + cloud image cached | Done — checksums verified |
 | First ISO | Done — unmodified Archiso `archlinux-2026.12.27-x86_64.iso` built, checksummed, UEFI-booted in VirtualBox |
-| VirtualBox tests run | VB-001, VB-002, VB-003: Pass (2026-12-27) |
+| VirtualBox tests run | VB-001, VB-002, VB-003, VB-022, VB-040, VB-041: Pass (2026-12-27); VB-030 partial — desktop, theme, Island, clock, dock and all dock apps verified on installed test VM (2026-12-28) |
+| Desktop polish on test VM | 2026-12-28 — dark translucent panels, custom single-line Orangena clock (`org.orangena.clock`), dark dock styling, all dock apps launch (`dolphin`, `konsole`, `plasma-discover`, `systemsettings`, `orangena-assistant`, `orangena-recovery`) |
 | UI reference mockups added | Done — desktop overview, file explorer, terminal |
 
 ## Locked scope
@@ -179,7 +180,7 @@
 | VB-020 | Start graphical installer | Not run |
 | VB-021 | Install to 50 GB virtual disk | Not run |
 | VB-022 | Reboot from virtual disk without ISO | Pass (2026-12-27) |
-| VB-030 | Log in; test theme, widgets, dock | Not run |
+| VB-030 | Log in; test theme, widgets, dock | Partial (2026-12-28) — desktop, theme, Island, Orangena clock, dock, and launch of all dock apps verified on installed test VM; fresh-boot SDDM login check and ISO re-test pending |
 | VB-040 | Install package; apply system update | Pass (2026-12-27) |
 | VB-041 | Simulate failed update and roll back | Pass (2026-12-27) |
 | VB-050 | Open assistant with no model | Not run |

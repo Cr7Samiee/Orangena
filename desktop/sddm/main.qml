@@ -1,18 +1,31 @@
-// Orangena SDDM Login Screen QML
+// Orangena SDDM Login Screen QML (Qt 6 / SDDM 0.21)
 // Orange-on-charcoal glass design with white orbital O boot mark
-// Design reference: branding/reference/ui/terminal.png (dark panel, orange accents)
 
-import QtQuick 2.15
-import QtQuick.Layouts 1.15
-import QtQuick.Controls 2.15
-import QtQuick.Templates 2.15 as T
-import org.kde.plasma.components 3.0 as PlasmaComponents
-import org.kde.plasma.quick 2.0
+import QtQuick
+import QtQuick.Controls as QQC
+import SddmComponents 2.0
 
 Item {
     id: root
     width: 1920
     height: 1080
+
+    property int sessionIndex: sessionModel.lastIndex >= 0 ? sessionModel.lastIndex : 0
+
+    function attemptLogin() {
+        errorText.visible = false
+        sddm.login(usernameField.text, passwordField.text, sessionIndex)
+    }
+
+    Connections {
+        target: sddm
+        function onLoginFailed() {
+            errorText.text = "Invalid username or password"
+            errorText.visible = true
+            passwordField.text = ""
+            passwordField.forceActiveFocus()
+        }
+    }
 
     // Dark charcoal background (#1A1A1E)
     Rectangle {
@@ -20,14 +33,14 @@ Item {
         anchors.fill: parent
         color: "#1A1A1E"
 
-        // White orbital O boot mark (icon-mark-white.png)
+        // White orbital O boot mark
         Image {
             id: bootMark
             source: "logo-white.png"
             width: 120
             height: 120
             anchors.centerIn: parent
-            anchors.verticalCenterOffset: -120
+            anchors.verticalCenterOffset: -200
             fillMode: Image.PreserveAspectFit
         }
 
@@ -36,12 +49,12 @@ Item {
             id: wordmark
             text: "Orangena"
             font.family: "Inter"
-            font.pointSize: 48
+            font.pointSize: 42
             font.weight: Font.Bold
             color: "#FFFFFF"
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: bootMark.bottom
-            anchors.topMargin: 24
+            anchors.topMargin: 16
         }
 
         // Tagline
@@ -49,41 +62,44 @@ Item {
             id: tagline
             text: "Explore. Create. Innovate."
             font.family: "Inter"
-            font.pointSize: 16
+            font.pointSize: 14
             color: "#FFB347"
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: wordmark.bottom
-            anchors.topMargin: 12
+            anchors.topMargin: 8
         }
 
-        // Login form card (glass effect with opaque fallback)
+        // Login form card
         Rectangle {
             id: loginCard
             width: 420
-            height: 320
+            height: 310
             color: "#2A2A2E"
             radius: 16
             border.color: "#FF8C00"
             border.width: 1
-            anchors.centerIn: parent
-            anchors.verticalCenterOffset: 40
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.top: tagline.bottom
+            anchors.topMargin: 28
 
-            // Username field
+            // Username label & field
             Text {
+                id: usernameLabel
                 text: "Username"
                 font.pointSize: 12
                 color: "#CCCCCC"
                 anchors.top: loginCard.top
                 anchors.left: loginCard.left
-                anchors.topMargin: 32
+                anchors.topMargin: 28
                 anchors.leftMargin: 32
             }
 
-            TextField {
+            QQC.TextField {
                 id: usernameField
                 width: 356
                 height: 40
                 color: "#FFFFFF"
+                text: userModel.lastUser ? userModel.lastUser : "orangena"
                 placeholderText: "orangena"
                 anchors.top: usernameLabel.bottom
                 anchors.left: loginCard.left
@@ -91,83 +107,90 @@ Item {
                 anchors.topMargin: 8
                 anchors.leftMargin: 32
                 anchors.rightMargin: 32
+                KeyNavigation.tab: passwordField
+                Keys.onReturnPressed: passwordField.forceActiveFocus()
                 background: Rectangle {
                     color: "#1A1A1E"
                     radius: 8
                     border.color: "#FF8C00"
-                    border.width: usernameField.focus ? 2 : 1
+                    border.width: usernameField.activeFocus ? 2 : 1
                 }
             }
 
-            // Password field
+            // Password label & field
             Text {
+                id: passwordLabel
                 text: "Password"
                 font.pointSize: 12
                 color: "#CCCCCC"
                 anchors.top: usernameField.bottom
                 anchors.left: loginCard.left
-                anchors.topMargin: 24
+                anchors.topMargin: 20
                 anchors.leftMargin: 32
             }
 
-            TextField {
+            QQC.TextField {
                 id: passwordField
                 width: 356
                 height: 40
                 echoMode: TextInput.Password
                 color: "#FFFFFF"
                 placeholderText: "••••••••"
+                focus: true
                 anchors.top: passwordLabel.bottom
                 anchors.left: loginCard.left
                 anchors.right: loginCard.right
                 anchors.topMargin: 8
                 anchors.leftMargin: 32
                 anchors.rightMargin: 32
+                KeyNavigation.tab: loginButton
+                Keys.onReturnPressed: root.attemptLogin()
                 background: Rectangle {
                     color: "#1A1A1E"
                     radius: 8
                     border.color: "#FF8C00"
-                    border.width: passwordField.focus ? 2 : 1
+                    border.width: passwordField.activeFocus ? 2 : 1
                 }
             }
 
             // Login button
-            PlasmaComponents.Button {
+            QQC.Button {
                 id: loginButton
                 text: "Sign In"
                 width: 356
                 height: 44
                 anchors.top: passwordField.bottom
                 anchors.left: loginCard.left
-                anchors.topMargin: 32
+                anchors.topMargin: 24
                 anchors.leftMargin: 32
-                flat: true
                 contentItem: Text {
-                    text: button.text
+                    text: loginButton.text
                     font.bold: true
                     color: "#FFFFFF"
+                    horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                 }
                 background: Rectangle {
-                    color: "#FF8C00"
+                    color: loginButton.pressed ? "#CC7000" : "#FF8C00"
                     radius: 8
                 }
-                onClicked: greeter.authenticate(usernameField.text, passwordField.text)
+                onClicked: root.attemptLogin()
             }
 
             // Error message
             Text {
                 id: errorText
                 color: "#FF4444"
-                font.pointSize: 12
+                font.pointSize: 11
                 visible: false
-                text: greeter.authenticationErrorMessage
+                text: ""
                 anchors.top: loginButton.bottom
                 anchors.left: loginCard.left
                 anchors.right: loginCard.right
-                anchors.topMargin: 16
+                anchors.topMargin: 10
                 anchors.leftMargin: 32
                 anchors.rightMargin: 32
+                horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WrapAtWordBoundaryOrAnywhere
             }
         }
@@ -175,12 +198,12 @@ Item {
         // Footer
         Text {
             id: footer
-            text: "Orangena 0.1 Technical Preview"
+            text: "Orangena 0.1 Technical Preview  •  Live login: orangena / orangena"
             font.pointSize: 11
-            color: "#666666"
+            color: "#888888"
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: 32
+            anchors.bottomMargin: 28
         }
     }
 }

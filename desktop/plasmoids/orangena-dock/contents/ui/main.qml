@@ -7,6 +7,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import org.kde.plasma.plasmoid
+import org.kde.plasma.core as PlasmaCore
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasma5support as P5Support
 
@@ -15,7 +16,7 @@ PlasmoidItem {
 
     property bool opaqueFallback: false
     property bool reducedMotion: false
-    property int activeIndex: 0
+    property int activeIndex: -1
     property string searchQuery: ""
 
     readonly property color orangePrimary: "#FF8C00"
@@ -25,8 +26,9 @@ PlasmoidItem {
     readonly property color cardColor: opaqueFallback ? "#2A2A2E" : "#CC2A2A2E"
 
     implicitWidth: 460
-    implicitHeight: 68
+    implicitHeight: 64
     preferredRepresentation: fullRepresentation
+    Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
 
     P5Support.DataSource {
         id: appRunner
@@ -64,8 +66,12 @@ PlasmoidItem {
 
     fullRepresentation: Item {
         id: container
-        implicitWidth: 460
-        implicitHeight: 68
+        implicitWidth: dockPill.width
+        implicitHeight: dockPill.height
+        Layout.minimumWidth: implicitWidth
+        Layout.preferredWidth: implicitWidth
+        Layout.minimumHeight: implicitHeight
+        Layout.preferredHeight: implicitHeight
 
         // Logo App Launcher Popup (opens above the dock when Orangena logo is clicked)
         QQC2.Popup {
@@ -194,7 +200,7 @@ PlasmoidItem {
             radius: 20
             color: root.surfaceColor
             border.width: 1
-            border.color: "#55FF8C00"
+            border.color: "#26FFFFFF"
 
             RowLayout {
                 id: dockRow
