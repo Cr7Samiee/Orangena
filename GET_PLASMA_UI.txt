@@ -1,0 +1,52 @@
+╔══════════════════════════════════════════════════════════════════╗
+║           GET PLASMA DESKTOP UI IN ORANGENA ISO                  ║
+╚══════════════════════════════════════════════════════════════════╝
+
+PROBLEM: Current ISO only shows console login (no graphical desktop)
+
+SOLUTION: Build fresh ISO in orangena-builder VM
+
+═══════════════════════════════════════════════════════════════════
+
+QUICK STEPS:
+
+1. Open VirtualBox Manager (Windows)
+   
+2. Double-click "orangena-builder" to open console
+
+3. Login:
+   Username: arch
+   Password: [your password]
+
+4. Run build command:
+   cd ~/OrangePi
+   ./scripts/build-iso.sh
+
+5. Wait 15-25 minutes (don't close window!)
+
+6. Copy ISO back (from WSL2):
+   scp -P 2222 arch@172.18.112.1:~/out/orangena-0.1-x86_64.iso \
+       /home/samiee/OrangePi/
+
+7. Test new ISO in orangena-test VM
+
+═══════════════════════════════════════════════════════════════════
+
+WHAT YOU'LL GET:
+
+✅ GRUB menu with Orangena logo
+✅ Plymouth boot splash (animated logo)
+✅ SDDM graphical login screen
+✅ Full KDE Plasma desktop
+✅ All Orangena theming and branding
+
+═══════════════════════════════════════════════════════════════════
+
+NEED HELP?
+
+See detailed guides:
+- PLASMA_UI_SOLUTION.md (complete walkthrough)
+- BUILD_PLASMA_ISO.md (all options)
+- QUICK_START_BUILDER_VM.md (troubleshooting)
+
+═══════════════════════════════════════════════════════════════════

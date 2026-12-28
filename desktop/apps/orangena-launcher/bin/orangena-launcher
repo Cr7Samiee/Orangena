@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Orangena Launcher — single-instance wrapper for the full-screen app grid launcher
+set -euo pipefail
+
+QML="/usr/share/orangena/launcher/main.qml"
+if [[ ! -f "$QML" && -f "$(dirname "${BASH_SOURCE[0]}")/../src/main.qml" ]]; then
+    QML="$(dirname "${BASH_SOURCE[0]}")/../src/main.qml"
+fi
+
+RUNTIME_DIR="${XDG_RUNTIME_DIR:-/tmp}"
+PID_FILE="$RUNTIME_DIR/orangena-launcher-${UID}.pid"
+if [[ -f "$PID_FILE" ]]; then
+    OLD_PID="$(cat "$PID_FILE" 2>/dev/null || true)"
+    if [[ -n "$OLD_PID" ]] && kill -0 "$OLD_PID" 2>/dev/null \
+        && tr '\0' ' ' < "/proc/$OLD_PID/cmdline" 2>/dev/null | grep -q 'orangena-launcher'; then
+        # Toggle: pressing the launcher button again closes the open launcher
+        kill "$OLD_PID" 2>/dev/null || true
+        rm -f "$PID_FILE"
+        exit 0
+    fi
+    rm -f "$PID_FILE"
+fi
+
+echo "$$" > "$PID_FILE"
+QML_PID=""
+cleanup() {
+    rm -f "$PID_FILE"
+    if [[ -n "$QML_PID" ]]; then
+        kill "$QML_PID" 2>/dev/null || true
+    fi
+}
+trap cleanup EXIT
+qml6 "$QML" "$@" &
+QML_PID=$!
+wait "$QML_PID"

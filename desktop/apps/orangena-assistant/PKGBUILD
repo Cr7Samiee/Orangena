@@ -1,12 +1,13 @@
 # Maintainer: Orangena Project <repo@orangena.local>
 pkgname=orangena-assistant
 pkgver=0.1
-pkgrel=1
-pkgdesc="Orangena AI Assistant — local-first UI shell and policy engine"
+pkgrel=2
+pkgdesc="Orangena AI Assistant — local-first ChatGPT-style UI, policy engine, and voice"
 arch=('any')
 url="https://github.com/Cr7Samiee/Orangena"
 license=('GPL-3.0-or-later')
-depends=('qt6-declarative' 'kirigami' 'python' 'polkit')
+depends=('qt6-declarative' 'kirigami' 'python' 'polkit' 'espeak-ng')
+optdepends=('ollama: local OpenAI-compatible chat models (for full conversational AI)' 'whisper.cpp: offline speech-to-text (set ORANGENA_WHISPER_MODEL)' 'pipewire-pulse: audio playback for spoken replies')
 
 package() {
     install -Dm755 "$startdir/bin/orangena-assistant" "$pkgdir/usr/bin/orangena-assistant"

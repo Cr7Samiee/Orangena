@@ -23,6 +23,9 @@ Kirigami.ApplicationWindow {
     property string backendUrl: "http://127.0.0.1:11435"
     property bool llamaAvailable: false
     property bool isBusy: false
+    property bool isListening: false
+    property bool autoSpeak: true
+    property bool ttsAvailable: false
     property string statusText: "Checking local Llama models..."
     property var availableModels: []
     property string selectedModel: ""
@@ -79,11 +82,20 @@ Kirigami.ApplicationWindow {
         clipboardHelper.copy()
     }
 
+    function speakReply(text) {
+        var cleaned = (text || "").trim()
+        if (!cleaned || !root.autoSpeak) return
+        var xhr = new XMLHttpRequest()
+        xhr.open("POST", root.backendUrl + "/api/speak")
+        xhr.setRequestHeader("Content-Type", "application/json")
+        xhr.send(JSON.stringify({ text: cleaned }))
+    }
+
     ListModel {
         id: messageModel
         ListElement {
             sender: "Orangena AI"
-            body: "Welcome to Orangena AI (Local-First Llama). Try saying \"Ok Orangena, open konsole\", \"Open files\", or ask any question."
+            body: "Welcome to Orangena AI (Local-First Llama). Ask anything, tap Speak to use your microphone, or try \"Ok Orangena, open konsole\"."
             isUser: false
         }
     }
@@ -119,13 +131,14 @@ Kirigami.ApplicationWindow {
                 try {
                     var data = JSON.parse(xhr.responseText)
                     root.llamaAvailable = !!data.llama_available
+                    root.ttsAvailable = !!data.tts_available
                     root.availableModels = data.models || []
                     if (data.active_model && root.selectedModel === "") {
                         root.selectedModel = data.active_model
                     } else if (root.availableModels.length > 0 && root.availableModels.indexOf(root.selectedModel) === -1) {
                         root.selectedModel = root.availableModels[0]
                     }
-                    root.statusText = (data.mode || "Offline") + " • Cloud: Disabled • Audit Log: Active"
+                    root.statusText = (data.mode || "Offline") + " • Cloud: Disabled • Voice: " + (data.tts_available ? "Ready" : "Install espeak-ng")
                 } catch (e) {
                     root.statusText = "Offline (Bridge parse error) • Cloud: Disabled"
                 }
@@ -161,6 +174,9 @@ Kirigami.ApplicationWindow {
                         body: resp.reply || "No response received.",
                         isUser: false
                     })
+                    if (root.autoSpeak && resp.reply) {
+                        root.speakReply(resp.reply)
+                    }
                     if (resp.proposal && resp.proposal.requires_confirmation) {
                         root.pendingToolName = resp.proposal.tool_name || "propose_snapshot"
                         root.pendingSummary = resp.proposal.summary || ""
@@ -253,12 +269,14 @@ Kirigami.ApplicationWindow {
     function triggerVoiceInput() {
         if (root.isBusy) return
         root.isBusy = true
+        root.isListening = true
         var xhr = new XMLHttpRequest()
         xhr.open("POST", root.backendUrl + "/api/voice")
         xhr.setRequestHeader("Content-Type", "application/json")
         xhr.onreadystatechange = function() {
             if (xhr.readyState !== XMLHttpRequest.DONE) return
             root.isBusy = false
+            root.isListening = false
             if (xhr.status === 200) {
                 try {
                     var res = JSON.parse(xhr.responseText)
@@ -372,7 +390,7 @@ Kirigami.ApplicationWindow {
                             }
                         }
                         Text {
-                            text: root.isBusy ? "Thinking locally with Llama..." : root.statusText
+                            text: root.isListening ? "Listening... speak now" : (root.isBusy ? "Thinking locally..." : root.statusText)
                             font.pixelSize: 11
                             color: root.llamaAvailable ? "#7CE38B" : root.amberAccent
                             elide: Text.ElideRight
@@ -491,6 +509,12 @@ Kirigami.ApplicationWindow {
                     pill: true
                     enabled: !root.isBusy
                     onClicked: root.sendPrompt("Propose Snapshot")
+                }
+                OrangeBtn {
+                    text: root.autoSpeak ? "Voice Replies: On" : "Voice Replies: Off"
+                    primary: false
+                    pill: true
+                    onClicked: root.autoSpeak = !root.autoSpeak
                 }
             }
 
@@ -657,7 +681,7 @@ Kirigami.ApplicationWindow {
                 }
 
                 OrangeBtn {
-                    text: "Mic"
+                    text: root.isListening ? "Listening..." : "Speak"
                     primary: false
                     enabled: !root.isBusy
                     onClicked: root.triggerVoiceInput()

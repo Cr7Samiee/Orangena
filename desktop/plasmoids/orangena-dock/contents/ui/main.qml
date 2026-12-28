@@ -1,7 +1,7 @@
-// Orangena Dock — Floating Bottom App Dock with Logo Launcher Popup (Plasma 6)
+// Orangena Dock — Floating Bottom App Dock with Launcher (Plasma 6)
 // Design reference: branding/reference/ui/desktop-overview.png
-// Features: clicking the Orangena logo opens an orange-themed app launcher (Terminal, Files,
-//           App Store, Orangena AI, Recovery Center, Settings) with live search filtering.
+// Features: clicking the white Orangena logo opens the full-screen Orangena Launcher
+//           (app grid, search, power actions), plus quick access to docked apps.
 
 import QtQuick
 import QtQuick.Layouts
@@ -17,13 +17,15 @@ PlasmoidItem {
     property bool opaqueFallback: false
     property bool reducedMotion: false
     property int activeIndex: -1
-    property string searchQuery: ""
 
     readonly property color orangePrimary: "#FF8C00"
     readonly property color orangeHover: "#FFA333"
     readonly property color amberAccent: "#FFB347"
-    readonly property color surfaceColor: opaqueFallback ? "#1E1E22" : "#E61E1E22"
-    readonly property color cardColor: opaqueFallback ? "#2A2A2E" : "#CC2A2A2E"
+    readonly property bool lightMode: (Kirigami.Theme.backgroundColor.r + Kirigami.Theme.backgroundColor.g + Kirigami.Theme.backgroundColor.b) / 3 > 0.55
+    readonly property color surfaceColor: opaqueFallback ? (lightMode ? "#FFFDF7" : "#1E1E22") : (lightMode ? "#F2FFFDF7" : "#E61E1E22")
+    readonly property color cardColor: opaqueFallback ? (lightMode ? "#F0EAE0" : "#2A2A2E") : (lightMode ? "#E6EDE7DD" : "#CC2A2A2E")
+    readonly property color textPrimary: lightMode ? "#1A1A1E" : "#F5F1EA"
+    readonly property color textMuted: lightMode ? "#6B645C" : "#B8AFA5"
 
     implicitWidth: 460
     implicitHeight: 64
@@ -41,19 +43,10 @@ PlasmoidItem {
 
     function launchApp(cmd) {
         if (cmd && cmd.length > 0) {
-            appRunner.connectSource(cmd + " >/dev/null 2>&1 &")
+            // Plasma 5 Support executable engine splits arguments; run through sh -c
+            appRunner.connectSource("sh -c '" + cmd + " >/dev/null 2>&1 &'")
         }
-        launcherPopup.close()
     }
-
-    readonly property var launcherApps: [
-        { name: "Terminal", subtitle: "Konsole (Orange Theme)", icon: "utilities-terminal", cmd: "konsole" },
-        { name: "Files", subtitle: "Dolphin File Explorer", icon: "system-file-manager", cmd: "dolphin" },
-        { name: "App Store", subtitle: "Software & Packages", icon: "system-software-install", cmd: "plasma-discover" },
-        { name: "Orangena AI", subtitle: "Local-First Assistant", icon: "preferences-desktop-assistive-technology", cmd: "orangena-assistant" },
-        { name: "Recovery Center", subtitle: "Btrfs Snapshots & Rollback", icon: "preferences-system-backup", cmd: "orangena-recovery" },
-        { name: "System Settings", subtitle: "Plasma Configuration", icon: "preferences-system", cmd: "systemsettings" }
-    ]
 
     readonly property var dockApps: [
         { name: "Orangena Launcher", icon: "start-here-kde", cmd: "__launcher__" },
@@ -73,124 +66,6 @@ PlasmoidItem {
         Layout.minimumHeight: implicitHeight
         Layout.preferredHeight: implicitHeight
 
-        // Logo App Launcher Popup (opens above the dock when Orangena logo is clicked)
-        QQC2.Popup {
-            id: launcherPopup
-            x: Math.round((container.width - width) / 2)
-            y: -height - 12
-            width: 390
-            height: 360
-            modal: false
-            focus: true
-            closePolicy: QQC2.Popup.CloseOnEscape | QQC2.Popup.CloseOnPressOutsideParent
-
-            background: Rectangle {
-                radius: 18
-                color: root.surfaceColor
-                border.width: 1.5
-                border.color: root.orangePrimary
-            }
-
-            contentItem: ColumnLayout {
-                anchors.fill: parent
-                anchors.margins: 14
-                spacing: 10
-
-                RowLayout {
-                    Layout.fillWidth: true
-                    Text {
-                        text: "Orangena Apps"
-                        font.family: "Inter"
-                        font.pixelSize: 15
-                        font.weight: Font.Bold
-                        color: "#F5F1EA"
-                        Layout.fillWidth: true
-                    }
-                    Text {
-                        text: "Arch + Plasma 6"
-                        font.pixelSize: 11
-                        color: root.amberAccent
-                    }
-                }
-
-                QQC2.TextField {
-                    id: searchField
-                    Layout.fillWidth: true
-                    height: 36
-                    placeholderText: "Search Terminal, Files, App Store..."
-                    color: "#F5F1EA"
-                    placeholderTextColor: "#857E77"
-                    onTextChanged: root.searchQuery = text.toLowerCase()
-                    background: Rectangle {
-                        radius: 10
-                        color: "#141418"
-                        border.width: searchField.activeFocus ? 1.5 : 1
-                        border.color: searchField.activeFocus ? root.orangePrimary : "#33FFFFFF"
-                    }
-                }
-
-                GridView {
-                    id: appGrid
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    cellWidth: 118
-                    cellHeight: 96
-                    clip: true
-                    model: root.launcherApps.filter(function(item) {
-                        return root.searchQuery === "" ||
-                               item.name.toLowerCase().indexOf(root.searchQuery) !== -1 ||
-                               item.subtitle.toLowerCase().indexOf(root.searchQuery) !== -1
-                    })
-
-                    delegate: QQC2.Button {
-                        id: tileBtn
-                        required property var modelData
-                        width: 112
-                        height: 90
-                        hoverEnabled: true
-                        focusPolicy: Qt.StrongFocus
-                        onClicked: root.launchApp(modelData.cmd)
-
-                        background: Rectangle {
-                            radius: 12
-                            color: tileBtn.pressed ? "#3D2A1A" : (tileBtn.hovered ? "#33FF8C00" : root.cardColor)
-                            border.width: (tileBtn.hovered || tileBtn.activeFocus) ? 1 : 0
-                            border.color: root.orangePrimary
-                        }
-
-                        contentItem: ColumnLayout {
-                            anchors.centerIn: parent
-                            spacing: 6
-                            Kirigami.Icon {
-                                source: tileBtn.modelData.icon
-                                implicitWidth: 28
-                                implicitHeight: 28
-                                Layout.alignment: Qt.AlignHCenter
-                                color: tileBtn.hovered ? root.orangePrimary : "#F5F1EA"
-                            }
-                            Text {
-                                text: tileBtn.modelData.name
-                                font.family: "Inter"
-                                font.pixelSize: 12
-                                font.weight: Font.DemiBold
-                                color: "#F5F1EA"
-                                Layout.alignment: Qt.AlignHCenter
-                                elide: Text.ElideRight
-                            }
-                            Text {
-                                text: tileBtn.modelData.subtitle
-                                font.pixelSize: 9
-                                color: "#B8AFA5"
-                                Layout.alignment: Qt.AlignHCenter
-                                elide: Text.ElideRight
-                                Layout.maximumWidth: 100
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
         // Bottom Floating Dock Pill
         Rectangle {
             id: dockPill
@@ -199,8 +74,8 @@ PlasmoidItem {
             height: 58
             radius: 20
             color: root.surfaceColor
-            border.width: 1
-            border.color: "#26FFFFFF"
+            border.width: 1.5
+            border.color: "#CCFF8C00"
 
             RowLayout {
                 id: dockRow
@@ -227,13 +102,8 @@ PlasmoidItem {
                         onClicked: {
                             root.activeIndex = index
                             if (modelData.cmd === "__launcher__") {
-                                if (launcherPopup.opened) {
-                                    launcherPopup.close()
-                                } else {
-                                    searchField.clear()
-                                    launcherPopup.open()
-                                    searchField.forceActiveFocus()
-                                }
+                                // Opens the dedicated Ubuntu-style full-screen launcher window
+                                root.launchApp("orangena-launcher")
                             } else {
                                 root.launchApp(modelData.cmd)
                             }
@@ -244,7 +114,7 @@ PlasmoidItem {
                             color: {
                                 if (appBtn.pressed) return "#3D2A1A"
                                 if (appBtn.isActive) return "#33FF8C00"
-                                if (appBtn.hovered) return "#2A2A2E"
+                                if (appBtn.hovered) return root.lightMode ? "#F0EAE0" : "#2A2A2E"
                                 return "transparent"
                             }
                             border.width: (appBtn.isActive || appBtn.activeFocus) ? 1 : 0
@@ -263,16 +133,17 @@ PlasmoidItem {
                         }
 
                         contentItem: Item {
-                            // Custom Orangena orbital O mark for the first launcher button
+                            // Original white transparent orbital O logo for the launcher button
                             Rectangle {
-                                visible: appBtn.index === 0
-                                width: 24
-                                height: 24
-                                radius: 12
+                                visible: appBtn.index === 0 && whiteLogo.status !== Image.Ready
+                                width: 26
+                                height: 26
+                                radius: 13
                                 anchors.centerIn: parent
                                 color: "#22FF8C00"
                                 border.width: 2
                                 border.color: root.orangePrimary
+
                                 Rectangle {
                                     width: 8
                                     height: 8
@@ -282,13 +153,37 @@ PlasmoidItem {
                                 }
                             }
 
+                            // In light mode keep the white logo visible on a charcoal badge
+                            Rectangle {
+                                visible: appBtn.index === 0 && root.lightMode && whiteLogo.status === Image.Ready
+                                width: 34
+                                height: 34
+                                radius: 17
+                                anchors.centerIn: parent
+                                color: "#1E1E22"
+                                border.width: 1.5
+                                border.color: root.orangePrimary
+                            }
+
+                            Image {
+                                id: whiteLogo
+                                visible: appBtn.index === 0 && status === Image.Ready
+                                source: "file:///usr/share/orangena/branding/icon-white-64.png"
+                                sourceSize.width: 28
+                                sourceSize.height: 28
+                                width: 28
+                                height: 28
+                                anchors.centerIn: parent
+                                fillMode: Image.PreserveAspectFit
+                            }
+
                             Kirigami.Icon {
                                 visible: appBtn.index !== 0
                                 source: appBtn.modelData.icon
                                 implicitWidth: 24
                                 implicitHeight: 24
                                 anchors.centerIn: parent
-                                color: appBtn.isActive ? root.orangePrimary : "#F5F1EA"
+                                color: appBtn.isActive ? root.orangePrimary : root.textPrimary
                             }
                         }
 

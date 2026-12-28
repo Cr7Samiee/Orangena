@@ -41,6 +41,21 @@ class TestAssistantBackend(unittest.TestCase):
         self.assertIn("No local AI model is installed", resp["reply"])
         self.assertIsNone(resp["proposal"])
 
+    def test_voice_status_and_offline_conversation(self) -> None:
+        status = self.backend.status_summary()
+        self.assertIn("tts_available", status)
+        self.assertIn("stt_available", status)
+        self.assertIn("microphone_available", status)
+
+        help_resp = self.backend.handle_prompt("what can you do")
+        self.assertIn("open allowlisted apps", help_resp["reply"])
+        self.assertIsNone(help_resp["proposal"])
+
+        time_resp = self.backend.handle_prompt("what time is it")
+        self.assertIn("local time", time_resp["reply"])
+
+        self.assertFalse(self.backend.speak_text("")["ok"])
+
     def test_rejects_unallowlisted_tool(self) -> None:
         with self.assertRaises(ValueError):
             self.backend.build_proposal("arbitrary_shell")

@@ -9,6 +9,7 @@ import QtQuick.Controls as QQC2
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasma5support as P5Support
+import org.kde.kirigami as Kirigami
 
 PlasmoidItem {
     id: root
@@ -42,22 +43,25 @@ PlasmoidItem {
     }
 
     function runCmd(cmd) {
-        cmdRunner.connectSource(cmd + " >/dev/null 2>&1 &")
+        // Plasma 5 Support executable engine splits arguments; run through sh -c
+        cmdRunner.connectSource("sh -c '" + cmd + " >/dev/null 2>&1 &'")
     }
 
     function refreshLiveStatus() {
-        cmdRunner.connectSource("playerctl metadata --format '{{title}}|{{artist}}' 2>/dev/null || true")
+        cmdRunner.connectSource("sh -c \"playerctl metadata --format '{{title}}|{{artist}}' 2>/dev/null || true\"")
         cmdRunner.connectSource("uname -r")
     }
 
     property string activeTab: "Music"
+    readonly property bool lightMode: (Kirigami.Theme.backgroundColor.r + Kirigami.Theme.backgroundColor.g + Kirigami.Theme.backgroundColor.b) / 3 > 0.55
     readonly property color orangePrimary: "#FF8C00"
     readonly property color orangeHover: "#FFA333"
-    readonly property color amberAccent: "#FFB347"
-    readonly property color surfaceColor: opaqueFallback ? "#1E1E22" : "#E61E1E22"
-    readonly property color cardColor: opaqueFallback ? "#2A2A2E" : "#CC2A2A2E"
-    readonly property color textPrimary: "#F5F1EA"
-    readonly property color textMuted: "#B8AFA5"
+    readonly property color amberAccent: lightMode ? "#D97700" : "#FFB347"
+    readonly property color surfaceColor: opaqueFallback ? (lightMode ? "#FFFDF7" : "#1E1E22") : (lightMode ? "#F2FFFDF7" : "#E61E1E22")
+    readonly property color cardColor: opaqueFallback ? (lightMode ? "#F0EAE0" : "#2A2A2E") : (lightMode ? "#E6EDE7DD" : "#CC2A2A2E")
+    readonly property color textPrimary: lightMode ? "#1A1A1E" : "#F5F1EA"
+    readonly property color textMuted: lightMode ? "#6B645C" : "#B8AFA5"
+    readonly property color borderColor: lightMode ? "#CCFF8C00" : "#88FF8C00"
 
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
 
@@ -80,10 +84,13 @@ PlasmoidItem {
                 if (btn.isPrimary || btn.active) {
                     return btn.pressed ? "#E07600" : (btn.hovered ? "#FFA333" : "#FF8C00")
                 }
+                if (root.lightMode) {
+                    return btn.pressed ? "#E3DDD2" : (btn.hovered ? "#EDE7DD" : "#F5F1EA")
+                }
                 return btn.pressed ? "#38383E" : (btn.hovered ? "#323238" : "#2A2A2E")
             }
             border.width: (btn.isPrimary || btn.active) ? 0 : 1
-            border.color: btn.activeFocus ? "#FFB347" : "#33FFFFFF"
+            border.color: btn.activeFocus ? "#FFB347" : (root.lightMode ? "#66FF8C00" : "#33FFFFFF")
         }
 
         contentItem: Text {
@@ -92,7 +99,7 @@ PlasmoidItem {
             font.family: "Inter"
             font.pixelSize: 12
             font.weight: (btn.isPrimary || btn.active) ? Font.DemiBold : Font.Medium
-            color: (btn.isPrimary || btn.active) ? "#1A1A1E" : "#F5F1EA"
+            color: (btn.isPrimary || btn.active) ? "#1A1A1E" : root.textPrimary
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
         }
@@ -113,8 +120,8 @@ PlasmoidItem {
             height: 36
             radius: 18
             color: root.surfaceColor
-            border.width: 1
-            border.color: root.expanded ? root.orangePrimary : "#66FF8C00"
+            border.width: 1.5
+            border.color: root.borderColor
 
             MouseArea {
                 anchors.fill: parent
@@ -133,21 +140,15 @@ PlasmoidItem {
                 anchors.rightMargin: 14
                 spacing: 10
 
-                Rectangle {
-                    width: 18
-                    height: 18
-                    radius: 9
-                    color: "#22FF8C00"
-                    border.width: 1.5
-                    border.color: root.orangePrimary
-
-                    Rectangle {
-                        width: 6
-                        height: 6
-                        radius: 3
-                        color: root.orangePrimary
-                        anchors.centerIn: parent
-                    }
+                Image {
+                    source: root.lightMode
+                        ? "file:///usr/share/orangena/branding/icon-orange-64.png"
+                        : "file:///usr/share/orangena/branding/icon-white-64.png"
+                    sourceSize.width: 20
+                    sourceSize.height: 20
+                    Layout.preferredWidth: 20
+                    Layout.preferredHeight: 20
+                    fillMode: Image.PreserveAspectFit
                 }
 
                 Text {
@@ -155,7 +156,7 @@ PlasmoidItem {
                     font.family: "Inter"
                     font.pixelSize: 13
                     font.weight: Font.DemiBold
-                    color: root.textPrimary
+                    color: root.orangePrimary
                 }
 
                 Text {
@@ -193,8 +194,8 @@ PlasmoidItem {
             anchors.fill: parent
             radius: 18
             color: root.surfaceColor
-            border.width: 1
-            border.color: "#88FF8C00"
+            border.width: 1.5
+            border.color: root.borderColor
             clip: true
 
             ColumnLayout {
@@ -417,6 +418,19 @@ PlasmoidItem {
                             radiusValue: 10
                             Layout.fillWidth: true
                             onClicked: root.dndEnabled = !root.dndEnabled
+                        }
+                        IslandButton {
+                            text: root.lightMode ? "Theme: Light" : "Theme: Dark"
+                            active: root.lightMode
+                            radiusValue: 10
+                            Layout.fillWidth: true
+                            onClicked: {
+                                var scheme = root.lightMode ? "Orangena" : "OrangenaLight"
+                                var wallpaper = root.lightMode
+                                    ? "/usr/share/wallpapers/Orangena-Orange-Ember/contents/images/1920x1080.png"
+                                    : "/usr/share/wallpapers/Orangena-Porcelain-Light/contents/images/1920x1080.jpeg"
+                                root.runCmd("plasma-apply-colorscheme " + scheme + " && plasma-apply-wallpaperimage " + wallpaper)
+                            }
                         }
                     }
                 }

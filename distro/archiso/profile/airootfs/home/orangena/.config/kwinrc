@@ -1,0 +1,11 @@
+[org.kde.kdecoration2]
+BorderSize=None
+BorderSizeAuto=false
+ButtonsOnLeft=XIA
+ButtonsOnRight=
+CustomButtonPositions=true
+library=org.kde.kwin.aurorae.v2
+theme=__aurorae__svg__Orangena
+
+[Windows]
+FocusStealingPreventionLevel=0

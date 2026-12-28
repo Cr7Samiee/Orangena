@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""Enumerate installed desktop applications as JSON for the Orangena Launcher."""
+from __future__ import annotations
+
+import configparser
+import json
+import os
+import re
+import shlex
+import shutil
+import sys
+from pathlib import Path
+
+FIELD_CODE_RE = re.compile(r"%[fFuUdDnNickvm]")
+
+
+def desktop_dirs() -> list[Path]:
+    dirs: list[Path] = []
+    home = Path.home()
+    dirs.append(home / ".local/share/applications")
+    for base in os.environ.get("XDG_DATA_DIRS", "/usr/local/share:/usr/share").split(":"):
+        if not base:
+            continue
+        candidate = Path(base) / "applications"
+        if candidate not in dirs:
+            dirs.append(candidate)
+    dirs.append(Path("/usr/share/applications"))
+    return dirs
+
+
+def clean_exec(raw: str) -> str:
+    cmd = raw.strip()
+    # Remove desktop Exec field codes such as %u, %F, %i, %c, %k
+    cmd = FIELD_CODE_RE.sub("", cmd)
+    cmd = re.sub(r"\s+", " ", cmd).strip()
+    return cmd
+
+
+def read_entry(path: Path) -> dict[str, str] | None:
+    parser = configparser.RawConfigParser(strict=False, interpolation=None)
+    parser.optionxform = str  # preserve keys like Name, TryExec
+    try:
+        with path.open("r", encoding="utf-8", errors="replace") as fh:
+            parser.read_file(fh, source=str(path))
+    except (OSError, configparser.Error):
+        return None
+    if not parser.has_section("Desktop Entry"):
+        return None
+    entry = parser["Desktop Entry"]
+    if entry.get("Type", "Application") != "Application":
+        return None
+    if entry.get("NoDisplay", "").strip().lower() in ("true", "1", "yes"):
+        return None
+    if entry.get("Hidden", "").strip().lower() in ("true", "1", "yes"):
+        return None
+    name = (entry.get("Name") or "").strip()
+    raw_exec = (entry.get("Exec") or "").strip()
+    if not name or not raw_exec:
+        return None
+    try_exec = (entry.get("TryExec") or "").strip()
+    if try_exec and shutil.which(try_exec) is None and not Path(try_exec).exists():
+        return None
+    desktop_id = path.stem
+    # This launcher is opened from the dock icon; don't duplicate it in its own grid.
+    if desktop_id == "orangena-launcher":
+        return None
+    cmd = clean_exec(raw_exec)
+    if not cmd:
+        return None
+    terminal = entry.get("Terminal", "").strip().lower() in ("true", "1", "yes")
+    if terminal:
+        terminal_bin = shutil.which("konsole") or shutil.which("xterm") or shutil.which("kgx")
+        if terminal_bin:
+            cmd = f"{shlex.quote(terminal_bin)} -e {cmd}"
+    return {
+        "id": desktop_id,
+        "name": name,
+        "icon": (entry.get("Icon") or "application-x-executable").strip(),
+        "exec": cmd,
+        "comment": (entry.get("Comment") or "").strip(),
+        "categories": (entry.get("Categories") or "").strip(),
+        "onlyShowIn": (entry.get("OnlyShowIn") or "").strip(),
+        "notShowIn": (entry.get("NotShowIn") or "").strip(),
+    }
+
+
+def main() -> int:
+    entries: list[dict[str, str]] = []
+    seen: set[str] = set()
+    for directory in desktop_dirs():
+        if not directory.is_dir():
+            continue
+        for path in sorted(directory.glob("*.desktop")):
+            desktop_id = path.stem
+            if desktop_id in seen:
+                continue
+            item = read_entry(path)
+            if not item:
+                continue
+            only = item.pop("onlyShowIn", "")
+            not_in = item.pop("notShowIn", "")
+            if only and "KDE" not in [x.strip() for x in only.split(";") if x.strip()] and "X-KDE" not in only:
+                # Still allow apps that support generic desktops (missing OnlyShowIn) and
+                # common cross-desktop entries; skip GNOME-only tools only when explicitly
+                # restricted to a different desktop.
+                only_list = [x.strip() for x in only.split(";") if x.strip()]
+                if only_list and "KDE" not in only_list and "XFCE" not in only_list and "GNOME" not in only_list:
+                    continue
+            if "KDE" in [x.strip() for x in not_in.split(";") if x.strip()]:
+                continue
+            seen.add(desktop_id)
+            entries.append(item)
+    entries.sort(key=lambda item: item["name"].casefold())
+    json.dump(entries, sys.stdout, ensure_ascii=False)
+    sys.stdout.write("\n")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

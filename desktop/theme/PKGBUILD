@@ -1,7 +1,7 @@
 # Maintainer: Orangena Project <repo@orangena.local>
 pkgname=orangena-theme
 pkgver=0.1
-pkgrel=1
+pkgrel=2
 pkgdesc="Orangena orange-on-charcoal Plasma 6 global theme, Dolphin, Konsole, and QML tokens"
 arch=('any')
 url="https://github.com/Cr7Samiee/Orangena"
@@ -12,8 +12,20 @@ package() {
     local lnf="$pkgdir/usr/share/plasma/look-and-feel/org.orangena.theme"
     install -Dm644 "$startdir/metadata.desktop" "$lnf/metadata.desktop"
     install -Dm644 "$startdir/metadata.json" "$lnf/metadata.json"
+    install -Dm644 "$startdir/look-and-feel/defaults" "$lnf/contents/defaults"
     install -Dm644 "$startdir/plasma-layout.js" "$lnf/contents/layouts/org.kde.plasma.desktop-layout.js"
-    install -Dm644 "$startdir/colors/orangena.colors" "$pkgdir/usr/share/color-schemes/orangena.colors"
+    install -Dm644 "$startdir/colors/Orangena.colors" "$pkgdir/usr/share/color-schemes/orangena.colors"
+    install -Dm644 "$startdir/colors/OrangenaLight.colors" "$pkgdir/usr/share/color-schemes/orangena-light.colors"
+
+    # Orangena logo assets used by desktop widgets and assistant
+    install -Dm644 "$startdir/branding/icon-white-64.png" "$pkgdir/usr/share/orangena/branding/icon-white-64.png"
+    install -Dm644 "$startdir/branding/icon-white-128.png" "$pkgdir/usr/share/orangena/branding/icon-white-128.png"
+    install -Dm644 "$startdir/branding/icon-orange-64.png" "$pkgdir/usr/share/orangena/branding/icon-orange-64.png"
+    install -Dm644 "$startdir/branding/icon-orange-128.png" "$pkgdir/usr/share/orangena/branding/icon-orange-128.png"
+
+    # Default KWin 3-dot window decoration (Aurorae) and theme config
+    install -Dm644 "$startdir/kwin/kwinrc" "$pkgdir/usr/share/orangena/theme/kwinrc"
+    install -Dm644 "$startdir/kwin/kwinrc" "$pkgdir/etc/skel/.config/kwinrc"
 
     # Shared QML design tokens and orange button component
     install -Dm644 "$startdir/qml/qmldir" "$pkgdir/usr/lib/qt6/qml/org/orangena/theme/qmldir"
@@ -50,4 +62,8 @@ package() {
         install -Dm644 "$startdir/wallpapers/$wp/contents/images/1920x1080.jpeg" \
             "$pkgdir/usr/share/wallpapers/$wp/contents/images/1920x1080.jpeg"
     done
+    install -Dm644 "$startdir/wallpapers/Orangena-Orange-Ember/metadata.json" \
+        "$pkgdir/usr/share/wallpapers/Orangena-Orange-Ember/metadata.json"
+    install -Dm644 "$startdir/wallpapers/Orangena-Orange-Ember/contents/images/1920x1080.png" \
+        "$pkgdir/usr/share/wallpapers/Orangena-Orange-Ember/contents/images/1920x1080.png"
 }

@@ -12,6 +12,8 @@ import os
 import re
 import shutil
 import subprocess
+import tempfile
+import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
@@ -115,6 +117,189 @@ class AssistantBackend:
     def __init__(self, config: Optional[AssistantConfig] = None) -> None:
         self.config = config or AssistantConfig()
 
+    # ------------------------------------------------------------------ voice
+    def tts_engine(self) -> Optional[str]:
+        """Return available local text-to-speech executable, if any."""
+        return shutil.which("espeak-ng") or shutil.which("espeak") or shutil.which("spd-say")
+
+    def audio_player(self) -> Optional[str]:
+        for name in ("pw-play", "paplay", "aplay"):
+            path = shutil.which(name)
+            if path:
+                return path
+        return None
+
+    def whisper_engine(self) -> Optional[str]:
+        return shutil.which("whisper-cli") or shutil.which("whisper")
+
+    def microphone_recorder(self) -> Optional[str]:
+        return shutil.which("pw-record") or shutil.which("arecord")
+
+    def speak_text(self, text: str) -> Dict[str, Any]:
+        """Speak a reply locally using espeak-ng / espeak / spd-say."""
+        cleaned = re.sub(r"\s+", " ", str(text or "")).strip()
+        if not cleaned:
+            return {"ok": False, "message": "Nothing to speak."}
+        if len(cleaned) > 1200:
+            cleaned = cleaned[:1200].rsplit(" ", 1)[0] + "…"
+
+        engine = self.tts_engine()
+        if not engine:
+            return {
+                "ok": False,
+                "message": "Speech output requires espeak-ng. Install it with: sudo pacman -S espeak-ng",
+            }
+
+        base = os.path.basename(engine)
+        if base == "spd-say":
+            subprocess.Popen(
+                [engine, cleaned],
+                start_new_session=True,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            return {"ok": True, "engine": base, "player": None, "message": "Speaking reply."}
+
+        synth = shutil.which("espeak-ng") or engine
+        wav_path = tempfile.mktemp(prefix="orangena-speak-", suffix=".wav")
+        try:
+            synth_proc = subprocess.run(
+                [synth, "-v", "en-us", "-s", "175", "-w", wav_path, cleaned],
+                capture_output=True,
+                text=True,
+                timeout=15,
+                check=False,
+            )
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            return {"ok": False, "message": f"Speech synthesis failed: {exc}"}
+        if synth_proc.returncode != 0 or not os.path.exists(wav_path):
+            return {"ok": False, "message": f"Speech synthesis failed: {synth_proc.stderr.strip()}"}
+
+        player = self.audio_player()
+        if player:
+            player_cmd = [player, wav_path]
+            if os.path.basename(player) == "aplay":
+                player_cmd = [player, "-q", wav_path]
+            subprocess.Popen(
+                player_cmd,
+                start_new_session=True,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            return {
+                "ok": True,
+                "engine": os.path.basename(synth),
+                "player": os.path.basename(player),
+                "message": "Speaking reply.",
+            }
+
+        # No external player: espeak-ng can still output directly to the default audio device.
+        subprocess.Popen(
+            [synth, "-v", "en-us", "-s", "175", cleaned],
+            start_new_session=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        return {"ok": True, "engine": os.path.basename(synth), "player": None, "message": "Speaking reply."}
+
+    def listen_and_transcribe(self, duration_seconds: int = 5) -> Dict[str, Any]:
+        """Record short local audio and transcribe offline with whisper-cli if available."""
+        recorder = self.microphone_recorder()
+        whisper_bin = self.whisper_engine()
+        if not recorder:
+            return {
+                "ok": False,
+                "transcript": "",
+                "message": (
+                    "No microphone recorder found (need pw-record or arecord). "
+                    "You can still type commands like 'open konsole'."
+                ),
+            }
+        if not whisper_bin:
+            return {
+                "ok": False,
+                "transcript": "",
+                "message": (
+                    "Speech-to-text requires whisper-cli and a local Whisper model. "
+                    "Set ORANGENA_WHISPER_MODEL to a ggml model file, or type your message."
+                ),
+            }
+
+        model_path = os.environ.get("ORANGENA_WHISPER_MODEL", "")
+        if not model_path or not os.path.isfile(model_path):
+            return {
+                "ok": False,
+                "transcript": "",
+                "message": (
+                    "Local Whisper model not found. Set ORANGENA_WHISPER_MODEL to a ggml model "
+                    "(for example ~/.local/share/orangena/models/ggml-tiny.en.bin), or type your message."
+                ),
+            }
+
+        wav_path = tempfile.mktemp(prefix="orangena-listen-", suffix=".wav")
+        try:
+            if os.path.basename(recorder) == "arecord":
+                subprocess.run(
+                    [recorder, "-q", "-f", "S16_LE", "-r", "16000", "-c", "1", "-d", str(duration_seconds), wav_path],
+                    capture_output=True,
+                    timeout=duration_seconds + 5,
+                    check=False,
+                )
+            else:
+                proc = subprocess.Popen(
+                    [recorder, "--rate", "16000", "--channels", "1", wav_path],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                )
+                time.sleep(max(1, duration_seconds))
+                proc.terminate()
+                try:
+                    proc.wait(timeout=3)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+            if not os.path.exists(wav_path) or os.path.getsize(wav_path) < 200:
+                return {"ok": False, "transcript": "", "message": "No audio was recorded. Check your microphone."}
+
+            out_base = wav_path[:-4]
+            whispers = self.whisper_engine()
+            if whispers and os.path.basename(whispers) == "whisper-cli":
+                res = subprocess.run(
+                    [whispers, "-m", model_path, "-f", wav_path, "-nt", "-otxt", "-of", out_base],
+                    capture_output=True,
+                    text=True,
+                    timeout=60,
+                    check=False,
+                )
+                txt_path = out_base + ".txt"
+                transcript = ""
+                if os.path.exists(txt_path):
+                    transcript = Path(txt_path).read_text(encoding="utf-8", errors="replace").strip()
+                if not transcript:
+                    transcript = res.stdout.strip()
+            else:
+                res = subprocess.run(
+                    [whispers, wav_path, "--model", "tiny.en", "--output_format", "txt", "--output_dir", os.path.dirname(wav_path) or "/tmp", "--fp16", "False"],
+                    capture_output=True,
+                    text=True,
+                    timeout=120,
+                    check=False,
+                )
+                txt_path = os.path.splitext(wav_path)[0] + ".txt"
+                transcript = Path(txt_path).read_text(encoding="utf-8", errors="replace").strip() if os.path.exists(txt_path) else res.stdout.strip()
+
+            transcript = re.sub(r"\[[0-9:.\s-]+\]", "", transcript).strip()
+            if not transcript:
+                return {"ok": False, "transcript": "", "message": "I could not understand the recording. Please try again."}
+            return {"ok": True, "transcript": transcript, "message": "Transcribed locally."}
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            return {"ok": False, "transcript": "", "message": f"Voice capture failed: {exc}"}
+        finally:
+            for suffix in ("", ".txt"):
+                try:
+                    os.remove(wav_path[:-4] + suffix if suffix else wav_path)
+                except OSError:
+                    pass
+
     def _http_json(
         self,
         url: str,
@@ -189,6 +374,9 @@ class AssistantBackend:
         llama_cpp_models = self.list_llama_cpp_models()
         models = list(dict.fromkeys(ollama_models + llama_cpp_models))
         backend_type, active_model = self.select_model()
+        tts = self.tts_engine()
+        stt = self.whisper_engine()
+        recorder = self.microphone_recorder()
         return {
             "ollama_available": len(ollama_models) > 0,
             "llama_cpp_available": len(llama_cpp_models) > 0,
@@ -198,6 +386,11 @@ class AssistantBackend:
             "models": models,
             "cloud_enabled": self.config.cloud_enabled,
             "mode": f"Local Llama ({active_model})" if active_model else "Offline (No local model installed)",
+            "tts_available": bool(tts),
+            "tts_engine": os.path.basename(tts) if tts else None,
+            "stt_available": bool(stt and recorder),
+            "stt_engine": os.path.basename(stt) if stt else None,
+            "microphone_available": bool(recorder),
         }
 
     def build_proposal(self, tool_name: str, description: str = "assistant-pre-action") -> ToolProposal:
@@ -438,25 +631,52 @@ class AssistantBackend:
             "reply": f"Opening {display_name}...",
         }
 
-    def listen_and_transcribe(self, duration_seconds: int = 4) -> Dict[str, Any]:
-        """Record short local audio and transcribe offline if whisper/whisper-cli is installed."""
-        recorder = shutil.which("pw-record") or shutil.which("arecord")
-        whisper_bin = shutil.which("whisper-cli") or shutil.which("whisper")
-        if not recorder or not whisper_bin:
-            return {
-                "ok": False,
-                "transcript": "",
-                "message": (
-                    "Local voice input requires a recorder (pw-record/arecord) and offline "
-                    "speech-to-text (whisper-cli or whisper). Type commands like "
-                    "'open konsole' or 'hey orangena open files' anytime."
-                ),
-            }
-        return {
-            "ok": False,
-            "transcript": "",
-            "message": "Voice capture ready; configure a local Whisper model path to enable hands-free dictation.",
-        }
+    def offline_reply(self, prompt: str) -> str:
+        """Friendly ChatGPT-style conversational fallback when no local model is installed."""
+        text = prompt.strip()
+        lower = text.lower()
+        if re.match(r"^(hi|hello|hey|yo|salam|assalam|good\s+(morning|afternoon|evening|day))\b", lower):
+            return (
+                "Hello! I'm Orangena AI, your local-first assistant. I can open apps, check system "
+                "status, manage snapshots, and speak replies aloud. No local AI model is installed "
+                "yet; install Ollama and run 'ollama pull llama3.2' for full ChatGPT-style answers."
+            )
+        if "how are you" in lower:
+            return (
+                "I'm running smoothly on Orangena Linux. No local AI model is installed yet, so I'm "
+                "using built-in offline replies. Install Ollama and pull a Llama model for open-ended chat."
+            )
+        if "who are you" in lower or "what are you" in lower or "your name" in lower:
+            return (
+                "I'm Orangena AI — a local-first, privacy-respecting assistant built for Orangena Linux. "
+                "I can talk, speak replies aloud, launch allowlisted apps, and run read-only diagnostics. "
+                "No local AI model is installed yet; add one with Ollama to unlock full conversation."
+            )
+        if "thank" in lower:
+            return "You're welcome! Anything else I can help with on Orangena?"
+        if "what can you do" in lower or lower in ("help", "help me", "commands"):
+            return (
+                "I can: open allowlisted apps ('open konsole', 'open files'), show system status, "
+                "list or propose Btrfs snapshots, diagnose system health, and speak answers aloud. "
+                "For open-ended ChatGPT-style chat, install Ollama and run 'ollama pull llama3.2'."
+            )
+        if "time" in lower and ("what" in lower or "current" in lower or "now" in lower):
+            return "It is " + datetime.now().strftime("%I:%M %p").lstrip("0") + " local time."
+        if "date" in lower or "today" in lower:
+            return "Today is " + datetime.now().strftime("%A, %B %d, %Y") + "."
+        if "joke" in lower:
+            return "Why did the Linux kernel go to therapy? It had too many unresolved dependencies."
+        if "orangena" in lower:
+            return (
+                "Orangena is an Arch-based Linux distribution with KDE Plasma 6, an orange-on-charcoal "
+                "design, Btrfs snapshots with Snapper rollback, and a local-first AI assistant. "
+                "No local AI model is installed yet; install Ollama to chat freely."
+            )
+        return (
+            "No local AI model is installed yet, so I can only answer built-in basics right now. "
+            "Install Ollama and run 'ollama pull llama3.2' (or run a llama.cpp server) for full "
+            "ChatGPT-style conversation. Meanwhile try 'open konsole', 'system status', or 'list snapshots'."
+        )
 
     def handle_prompt(
         self,
@@ -517,6 +737,13 @@ class AssistantBackend:
             }
 
         chat_res = self.chat_with_llama(cleaned, history=history, model=model)
+        if not chat_res.get("ok"):
+            return {
+                "reply": self.offline_reply(cleaned),
+                "model": None,
+                "backend": None,
+                "proposal": None,
+            }
         return {
             "reply": chat_res["reply"],
             "model": chat_res.get("model"),
@@ -586,6 +813,8 @@ def serve_bridge(backend: AssistantBackend, port: int = DEFAULT_BRIDGE_PORT) -> 
                 self._send_json(200, backend.execute_proposal(proposal))
             elif self.path == "/api/voice":
                 self._send_json(200, backend.listen_and_transcribe())
+            elif self.path == "/api/speak":
+                self._send_json(200, backend.speak_text(str(data.get("text", ""))))
             else:
                 self._send_json(404, {"error": "Not found"})
 
