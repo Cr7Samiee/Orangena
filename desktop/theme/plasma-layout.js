@@ -32,10 +32,21 @@ topRightPanel.addWidget("org.kde.plasma.systemtray");
 var bottomPanel = new Panel("org.kde.panel");
 bottomPanel.location = "bottom";
 bottomPanel.alignment = "center";
-bottomPanel.lengthMode = "fit";
-bottomPanel.height = 68;
-bottomPanel.floating = true;
-bottomPanel.addWidget("org.orangena.dock");
+bottomPanel.lengthMode = "MaximumLength";
+bottomPanel.height = 48;
+bottomPanel.floating = false;
+
+// Left: Start / application launcher button (Windows-style Start menu)
+bottomPanel.addWidget("org.kde.plasma.kickoff");
+
+// Center-left: Task Manager — shows running apps (Firefox, Konsole, etc.)
+bottomPanel.addWidget("org.kde.plasma.taskmanager");
+
+// Right: System Tray
+bottomPanel.addWidget("org.kde.plasma.systemtray");
+
+// Far Right: Orangena clock
+bottomPanel.addWidget("org.orangena.clock");
 
 var allDesktops = desktops();
 for (var i = 0; i < allDesktops.length; i++) {
