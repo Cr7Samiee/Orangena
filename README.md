@@ -11,7 +11,7 @@ An independent, Arch-based Linux distribution for modern x86-64 PCs, built aroun
 </div>
 
 > [!IMPORTANT]
-> **Orangena is in pre-alpha planning.** There is no installable Orangena ISO yet. An **unmodified Archiso test ISO** has been built and booted in UEFI mode inside VirtualBox to validate the build pipeline. Future builds are developed and tested **only inside VirtualBox**. No physical hardware, dual-boot setup, or host operating system changes are part of the current scope.
+> **Orangena is in pre-alpha.** A branded **0.1 preview ISO** can be built locally with `scripts/build-iso.sh` and is tested in UEFI mode inside VirtualBox. The desktop, theme, icons, launcher, Island, clock, and dock are included and applied automatically on first login. Future builds are developed and tested **only inside VirtualBox**. No physical hardware, dual-boot setup, or host operating system changes are part of the current scope.
 
 ## What is Orangena?
 
@@ -35,11 +35,11 @@ Orangena is not a fork of Arch Linux and is not a new operating system. It is a 
 | Repository scaffold | Complete |
 | Working name | **Orangena** (trademark and domain clearance pending) |
 | Branding | Concept selected; final vector assets pending |
-| Archiso live ISO | Unmodified Archiso test ISO built and UEFI-booted in VirtualBox; branded Orangena ISO not started |
-| Installer | Not started |
-| Desktop theme and widgets | Not started |
-| Original applications | Not started |
-| VirtualBox validation | Phase 1 in progress — VB-001, VB-002, VB-003 passed |
+| Archiso live ISO | Branded Orangena 0.1 preview ISO builds and boots in UEFI VirtualBox |
+| Installer | Archinstall flow used on the live ISO in VirtualBox |
+| Desktop theme and widgets | Implemented — Orangena theme, icon theme, SDDM, Island, clock, centered dock, launcher Start button |
+| Original applications | Orangena Launcher, AI Assistant, and Recovery Center (preview) |
+| VirtualBox validation | Phase 1–3 preview validation in progress |
 
 ## Current scope
 
@@ -171,15 +171,126 @@ See [docs/roadmap.md](docs/roadmap.md) for the detailed checklist and exit crite
 
 ## Getting started
 
-Orangena is documentation-first at this stage. To understand or review the project, start with:
+### 1. Build the ISO
+
+ISOs are built inside the Arch-based `orangena-builder` VirtualBox VM:
+
+```bash
+ssh -i ~/.ssh/orangena_vm_ed25519 -p 2222 \
+  -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+  arch@172.18.112.1
+
+cd ~/Orangena
+git checkout main
+git pull origin main
+./scripts/build-iso.sh
+```
+
+Wait for `[mkarchiso] INFO: Done!`. The ISO is written to `/home/arch/out/orangena-0.1-x86_64.iso`.
+
+> If the SSH IP changed after a WSL restart, check the Windows/WSL host gateway with `ip route` and use that address with port `2222`.
+
+### 2. Copy the ISO to the host
+
+From WSL/Ubuntu (not the SSH session):
+
+```bash
+scp -P 2222 -i ~/.ssh/orangena_vm_ed25519 \
+  -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+  arch@172.18.112.1:/home/arch/out/orangena-0.1-x86_64.iso \
+  /home/samiee/OrangePi/
+```
+
+### 3. Create the VirtualBox test VM
+
+- Type: Linux → **Arch Linux (64-bit)**
+- Memory: **6144 MB**, CPUs: **4**, Disk: **50 GB VDI** (dynamically allocated)
+- **System → Motherboard:** enable **EFI**
+- **Display:** VMSVGA, **128 MB VRAM**, enable **3D Acceleration**
+- **Storage:** attach the new `orangena-0.1-x86_64.iso`
+- **Network:** NAT
+- Start the VM and press **F12** to boot from **UEFI DVD/ISO**
+
+### 4. First boot
+
+Log in to the live desktop or run Archinstall to install to disk. First login runs `orangena-apply-theme.desktop`, which applies the global theme, icon theme, panels, and wallpaper automatically.
+
+The live ISO user is `orangena` (password `orangena`, passwordless `sudo`). For a fresh install, remove the ISO from the VM's optical drive before rebooting.
+
+## Configuring Orangena
+
+The desktop is **readymade on first login** — no System Settings changes are required. You should see:
+
+- Top-left **Orangena clock** pill, top-center **Dynamic Island** pill, top-right **system tray**
+- Centered floating **Orangena Dock** at the bottom: white orbital **O** Start button (opens the full-screen Orangena Launcher), quick apps (Dolphin, Konsole, Discover, Recovery Center, System Settings), and the orange **✦** AI Assistant button
+- Orange-on-charcoal **Orangena** colour scheme, window decoration with medium buttons, and custom status icons for Wi-Fi, wired network, volume, battery, Bluetooth, notifications, brightness, and power profiles
+
+### Apply the theme and layout manually
+
+If you need to reapply everything (for example after changing configs):
+
+```bash
+rm -f ~/.config/.orangena-themed
+plasma-apply-lookandfeel --resetLayout -a org.orangena.theme
+kwriteconfig6 --file kdeglobals --group Icons --key Theme Orangena
+```
+
+Then log out and back in. To switch between the dark and light colour schemes directly:
+
+```bash
+plasma-apply-colorscheme Orangena       # dark orange-on-charcoal
+plasma-apply-colorscheme OrangenaLight  # light theme
+```
+
+### Dynamic Island and media controls
+
+The Island pill shows media from any **MPRIS2** player (Spotify, VLC, Firefox, etc.) and refreshes every 1.5 seconds. It uses `playerctl`, which is included in the ISO.
+
+- Collapsed pill: shows `♪ Track Title` while playing
+- Click the Island to expand it
+- **Music** tab: album art placeholder, title, artist, play/pause, previous, next
+- Other tabs: Alerts, AI, System, Downloads, Controls
+
+#### Test with VLC (quickest)
+
+```bash
+sudo pacman -S --needed vlc playerctl
+```
+
+Open VLC, play any audio or video file, then click the Island. The title/artist appear and the Music tab buttons control playback.
+
+#### Install Spotify (AUR)
+
+Spotify is not in Arch's official repositories. Install it through an AUR helper on an installed system (or the live ISO):
+
+```bash
+sudo pacman -S --needed base-devel git playerctl
+
+git clone https://aur.archlinux.org/yay.git
+cd yay
+makepkg -si
+cd ~
+
+yay -S spotify
+```
+
+Launch Spotify, log in, play a song, and click the Island.
+
+#### Alternative: Spotify via Flatpak
+
+```bash
+sudo pacman -S --needed flatpak playerctl
+flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+flatpak install flathub com.spotify.Client
+```
+
+### Project documentation
 
 1. [Architecture](docs/architecture.md) — how the pieces fit together.
 2. [Roadmap](docs/roadmap.md) — what is being built and in what order.
 3. [VirtualBox acceptance plan](tests/virtualbox/README.md) — how the first builds will be validated.
 4. [Testing record](docs/testing.md) — dated results from the build and test VMs.
 5. [Contributing guide](docs/contributing.md) — scope guardrails and workflow.
-
-Build instructions will be added as the Phase 1/2 commands stabilise. The current development host has **VirtualBox 7.2.14** on Windows; `orangena-builder` and `orangena-test` exist and have completed the unmodified Archiso build and UEFI boot.
 
 ## Upstream projects
 
