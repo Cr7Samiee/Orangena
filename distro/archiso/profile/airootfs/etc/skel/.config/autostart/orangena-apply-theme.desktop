@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Apply Orangena Theme
+Exec=sh -c 'if [ ! -f "$HOME/.config/.orangena-themed" ]; then plasma-apply-lookandfeel --resetLayout -a org.orangena.theme && touch "$HOME/.config/.orangena-themed"; fi'
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=1

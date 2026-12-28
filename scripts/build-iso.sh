@@ -21,6 +21,7 @@ PKG_DIRS=(
     "desktop/plasmoids/orangena-island"
     "desktop/plasmoids/orangena-dock"
     "desktop/plasmoids/orangena-clock"
+    "desktop/plasmoids/orangena-start"
     "desktop/plasmoids/orangena-overview"
     "desktop/apps/orangena-assistant"
     "desktop/apps/orangena-launcher"
@@ -55,7 +56,7 @@ cp -r "$RELENG_DIR" "$PROFILE_DIR"
 # Merge Orangena package list + Orangena custom packages (and remove conflicting -nox guest pkg)
 sed -i '/^virtualbox-guest-utils-nox$/d' "$PROFILE_DIR/packages.x86_64"
 cat "$REPO_ROOT/distro/archiso/profile/packages.x86_64" >> "$PROFILE_DIR/packages.x86_64"
-for pkg in orangena-qml-components orangena-theme orangena-sddm orangena-plasmoid-island orangena-plasmoid-dock orangena-plasmoid-clock orangena-plasmoid-overview orangena-assistant orangena-launcher orangena-recovery; do
+for pkg in orangena-qml-components orangena-theme orangena-sddm orangena-plasmoid-island orangena-plasmoid-dock orangena-plasmoid-clock orangena-plasmoid-start orangena-plasmoid-overview orangena-assistant orangena-launcher orangena-recovery; do
     echo "$pkg" >> "$PROFILE_DIR/packages.x86_64"
 done
 

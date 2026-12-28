@@ -1,0 +1,16 @@
+[Desktop Entry]
+Name=Orangena Start
+Comment=White Orangena orbital O Start button that opens the full-screen Orangena Launcher
+Icon=org.orangena.start
+Type=Service
+X-Plasma-API=declarativeappletscript
+X-Plasma-MainScript=ui/main.qml
+X-Plasma-DefaultSize=44,44
+X-KDE-PluginInfo-Author=Orangena Project
+X-KDE-PluginInfo-Email=repo@orangena.local
+X-KDE-PluginInfo-Name=org.orangena.start
+X-KDE-PluginInfo-Version=0.1
+X-KDE-PluginInfo-Category=Windows and Tasks
+X-KDE-PluginInfo-Website=https://github.com/Cr7Samiee/Orangena
+X-KDE-PluginInfo-License=GPL-3.0-or-later
+X-Plasma-ContainmentTypes=Panel
