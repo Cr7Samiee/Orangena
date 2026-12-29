@@ -61,6 +61,10 @@ for pkg in orangena-qml-components orangena-theme orangena-sddm orangena-plasmoi
     echo "$pkg" >> "$PROFILE_DIR/packages.x86_64"
 done
 
+# qt6-multimedia is a virtual package with multiple providers (ffmpeg/gstreamer);
+# pacman prompts interactively even with --noconfirm. Pin the ffmpeg provider.
+sed -i 's/^qt6-multimedia$/qt6-multimedia-ffmpeg/' "$PROFILE_DIR/packages.x86_64"
+
 # Register local [orangena] repo in profile pacman.conf
 if ! grep -q '^\[orangena\]' "$PROFILE_DIR/pacman.conf"; then
     cat >> "$PROFILE_DIR/pacman.conf" <<EOF
