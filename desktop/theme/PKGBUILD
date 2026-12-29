@@ -111,7 +111,11 @@ EOF
         install -Dm644 "$f" "$pkgdir/usr/share/orangena/grub/themes/orangena-theme/$(basename "$f")"
     done
 
-    # Flathub system-wide static remote (read natively by flatpak and KDE Discover)
+    # Flathub system-wide static remote (read natively by flatpak and KDE Discover).
+    # Installed under /etc (not /usr/share) because the flatpak package already owns
+    # /usr/share/flatpak/remotes.d/flathub.flatpakrepo; /etc takes precedence, so
+    # this guarantees Flathub is configured without a file conflict.
+    install -d "$pkgdir/etc/flatpak/remotes.d"
     install -Dm644 "$startdir/flatpak/flathub.flatpakrepo" \
-        "$pkgdir/usr/share/flatpak/remotes.d/flathub.flatpakrepo"
+        "$pkgdir/etc/flatpak/remotes.d/flathub.flatpakrepo"
 }

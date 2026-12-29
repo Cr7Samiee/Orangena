@@ -144,7 +144,7 @@ else
     fail "flatpak binary missing"
 fi
 
-FLATHUB_PATH="usr/share/flatpak/remotes.d/flathub.flatpakrepo"
+FLATHUB_PATH="etc/flatpak/remotes.d/flathub.flatpakrepo"
 if file_exists "$FLATHUB_PATH"; then
     flatpakrepo="$(read_sfs "$FLATHUB_PATH")"
     if printf '%s\n' "$flatpakrepo" | grep -q '^\[Flatpak Repo\]'; then

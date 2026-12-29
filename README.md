@@ -217,7 +217,7 @@ Log in to the live desktop or run Archinstall to install to disk. First login ru
 
 The live ISO user is `orangena` (password `orangena`), created by the Archiso package-install hook `50-orangena-live-user.hook` with UID/GID 1000 and membership in `wheel`, `video`, `audio`, `input`, and `storage`. The sudoers drop-in is `/etc/sudoers.d/orangena` (mode `0440`, owned by `root:root`) and grants `%wheel ALL=(ALL:ALL) ALL` — `sudo` works with the live password, and no blanket `NOPASSWD` rules are installed. The live root account has the deliberately configured password `orangena` (`su -` works for administrative rescue).
 
-**Flatpak + Flathub:** `flatpak` is included in the ISO and KDE Discover's Flatpak backend is enabled by it. The Flathub system remote is preconfigured offline via `/usr/share/flatpak/remotes.d/flathub.flatpakrepo` (installed by `orangena-theme`), so after boot `flatpak remotes` lists `flathub` and Discover can browse/install Flathub applications once online. For a fresh install, remove the ISO from the VM's optical drive before rebooting.
+**Flatpak + Flathub:** `flatpak` is included in the ISO and KDE Discover's Flatpak backend is enabled by it. The Flathub system remote is preconfigured offline via `/etc/flatpak/remotes.d/flathub.flatpakrepo` (installed by `orangena-theme`, taking precedence over the `flatpak` package's copy), so after boot `flatpak remotes` lists `flathub` and Discover can browse/install Flathub applications once online. For a fresh install, remove the ISO from the VM's optical drive before rebooting.
 
 ### 5. Install to disk (Orangena Installer)
 

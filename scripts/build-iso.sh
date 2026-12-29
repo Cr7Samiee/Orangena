@@ -134,10 +134,6 @@ for entry in "$PROFILE_DIR"/efiboot/loader/entries/*.conf; do
     fi
 done
 
-# Copy Plymouth theme to installed system location
-mkdir -p "$PROFILE_DIR/airootfs/usr/share/plymouth/themes"
-cp -r "$REPO_ROOT/distro/plymouth/orangena" "$PROFILE_DIR/airootfs/usr/share/plymouth/themes/"
-
 # Copy GRUB theme to boot partition (for ISO's own GRUB menu)
 mkdir -p "$PROFILE_DIR/grub/themes" "$PROFILE_DIR/efiboot/loader/grub/themes"
 cp -r "$REPO_ROOT/distro/grub/orangena-theme" "$PROFILE_DIR/grub/themes/" 2>/dev/null || true
