@@ -17,7 +17,7 @@ package() {
 
     # SDDM display configuration — selects the Orangena theme and Wayland compositor
     install -d "$pkgdir/etc/sddm.conf.d"
-    install -Dm644 /dev/stdin "$pkgdir/etc/sddm.conf.d/orangena.conf" <<'EOF'
+    cat > "$pkgdir/etc/sddm.conf.d/orangena.conf" <<'EOF'
 # Orangena SDDM Configuration (Wayland + KWin for reliable VirtualBox/UEFI boot)
 [Theme]
 Current=orangena
@@ -34,4 +34,5 @@ SessionDir=/usr/share/wayland-sessions
 [X11]
 SessionDir=/usr/share/xsessions
 EOF
+    chmod 0644 "$pkgdir/etc/sddm.conf.d/orangena.conf"
 }
