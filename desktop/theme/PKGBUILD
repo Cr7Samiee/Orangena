@@ -1,12 +1,13 @@
 # Maintainer: Orangena Project <repo@orangena.local>
 pkgname=orangena-theme
 pkgver=0.1
-pkgrel=5
-pkgdesc="Orangena orange-on-charcoal Plasma 6 global theme, icons, Dolphin, Konsole, QML tokens, Plymouth + GRUB branding"
+pkgrel=6
+pkgdesc="Orangena orange-on-charcoal Plasma 6 global theme, icons, Dolphin, Konsole, QML tokens, Plymouth + GRUB branding, Flathub remote"
 arch=('any')
 url="https://github.com/Cr7Samiee/Orangena"
 license=('GPL-3.0-or-later')
 depends=('plasma-desktop')
+optdepends=('flatpak: Flathub application support in KDE Discover')
 
 package() {
     local lnf="$pkgdir/usr/share/plasma/look-and-feel/org.orangena.theme"
@@ -106,4 +107,8 @@ EOF
     for f in "$startdir"/../../distro/grub/orangena-theme/*; do
         install -Dm644 "$f" "$pkgdir/usr/share/orangena/grub/themes/orangena-theme/$(basename "$f")"
     done
+
+    # Flathub system-wide static remote (read natively by flatpak and KDE Discover)
+    install -Dm644 "$startdir/flatpak/flathub.flatpakrepo" \
+        "$pkgdir/usr/share/flatpak/remotes.d/flathub.flatpakrepo"
 }

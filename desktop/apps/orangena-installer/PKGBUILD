@@ -15,7 +15,7 @@ package() {
     install -Dm755 "$startdir/bin/orangena-installer" "$pkgdir/usr/bin/orangena-installer"
 
     # Install the archinstall config template for reference / editing
-    install -Dm644 "$startdir/../installer/orangena-installer-config.json" \
+    install -Dm644 "$startdir/../../../distro/installer/orangena-installer-config.json" \
         "$pkgdir/etc/orangena/installer-config.json"
 
     # Install .desktop entry (Terminal=true -> runs in a terminal emulator)

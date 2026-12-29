@@ -7,7 +7,7 @@
 - **Repository:** <https://github.com/Cr7Samiee/Orangena>
 - **Current phase:** Phase 5 — AI integration (Phases 0-4 complete)
 - **Next milestone:** Ollama local model integration and typed tool system
-- **Last updated:** 2026-12-28 (installer flow implemented — Python CLI + archinstall config + tests)
+- **Last updated:** 2026-12-29 (live ISO sudo/root fix via Archiso hook, Flatpak + Flathub, ISO backup + verifier)
 
 ## Overall progress
 
@@ -45,7 +45,10 @@
 | Installer package built | `orangena-installer` PKGBUILD updated (Terminal=true .desktop, depends on archinstall, config template to /etc/orangena/) |
 | Theme package owns skel/kdeglobals + autostart | Done — `desktop/theme/PKGBUILD` pkgrel 5 installs `/etc/skel/.config/kdeglobals` + autostart + Plymouth + GRUB theme assets |
 | SDDM package owns /etc/sddm.conf.d | Done — `desktop/sddm/PKGBUILD` pkgrel 4 installs `/etc/sddm.conf.d/orangena.conf` |
-| Build script embeds repo + removes airootfs dupes | Done — `scripts/build-iso.sh` embeds `[orangena]` repo at ISO `/opt/orangena/repo`, removes skel/sddm dupes from airootfs |
+| Build script embeds repo + removes airootfs dupes | Done — `scripts/build-iso.sh` embeds `[orangena]` repo at ISO `/opt/orangena/repo`, removes skel/sddm dupes from the profile copy so the git tree stays clean |
+| Live user + sudo + root access (Archiso hook) | Done — `50-orangena-live-user.hook` + `orangena-live-user-setup` run after systemd-sysusers during image build: `orangena` UID 1000, groups wheel/video/audio/input/storage, known live/root password `orangena`, `/etc/sudoers.d/orangena` `%wheel ALL=(ALL:ALL) ALL` mode 0440 root:root (no NOPASSWD) |
+| Flatpak + Flathub + Discover | Done — `flatpak` added to ISO and installer package lists; `orangena-theme` pkgrel 6 ships `/usr/share/flatpak/remotes.d/flathub.flatpakrepo`; Discover's Flatpak optdepend satisfied |
+| ISO preservation + verification | Done — `scripts/build-iso.sh` backs up previous ISO/checksum to `~/out/backups/<UTC>/`; `scripts/verify-live-iso.sh` checks passwd/groups/shadow/sudoers/Flatpak/Flathub in the built ISO |
 
 ## Locked scope
 
@@ -265,6 +268,15 @@ Full test definitions: `tests/virtualbox/README.md`
 - **Build script updated:** `scripts/build-iso.sh` adds `orangena-installer` to PKG_DIRS and ISO package list, embeds `[orangena]` repo at ISO `/opt/orangena/repo` with live `pacman.conf` pointing to `file:///opt/orangena/repo`, removes airootfs duplicates (skel kdeglobals, autostart, sddm.conf).
 - **Tests:** `desktop/apps/orangena-installer/tests/test_installer.py` — 19 tests for disk partition alignment/GPT-end validation and config shape; all passing.
 - **Docs:** README.md updated with installer usage section ("5. Install to disk"); PROGRESS.md updated.
+
+### 2026-12-29 — Live ISO sudo/root fix, Flatpak + Flathub, backup + verification
+
+- **Root cause confirmed from built ISO:** `scripts/build-iso.sh` appended `orangena` to `/etc/passwd`, `/etc/group`, `/etc/shadow` in the Archiso profile before `mkarchiso`; Archiso copies `airootfs` *before* package installation, so `wheel`/`video`/`audio`/`input`/`storage` did not exist yet and the group-membership loop was skipped. The old ISO's `/etc/sudoers.d/orangena` only had `%wheel ALL=(ALL:ALL) NOPASSWD: ALL` with an empty `wheel` group, and `shadow` had `root:` (locked), causing both reported failures.
+- **Live user fixed with Archiso-supported pacman hook:** added `airootfs/etc/pacman.d/hooks/50-orangena-live-user.hook` (`# remove from airootfs!`, runs `PostTransaction` after base/shadow/systemd-sysusers, `Depends = shadow`) and `/usr/local/bin/orangena-live-user-setup`; creates `orangena` UID 1000 with wheel/video/audio/input/storage, sets live + root password `orangena`, fixes home ownership and sudoers permissions, validates with `visudo -cf`.
+- **Sudoers drop-in:** `airootfs/etc/sudoers.d/orangena` with `%wheel ALL=(ALL:ALL) ALL` (no `NOPASSWD`), owned root:root mode 0440 via `profiledef.sh file_permissions`.
+- **Flatpak/Flathub:** `flatpak` added to ISO packages and installer config; `orangena-theme` pkgrel 6 installs the official Flathub static remote `/usr/share/flatpak/remotes.d/flathub.flatpakrepo`; Discover Flatpak support enabled via its existing optdepend.
+- **Build/verify:** `scripts/build-iso.sh` backups previous ISOs to `~/out/backups/<UTC>/`, validates profile and sudoers, and runs new `scripts/verify-live-iso.sh` post-build. Fixed `orangena-installer` PKGBUILD config template path and stopped build script mutating the git working tree.
+- **Tests:** 28 installer tests passing; `verify-live-iso.sh` run against the old ISO reproduces all 10 failures (wheel/groups, root locked, sudoers, flatpak, flathub).
 
 ## Handoff / resume notes
 

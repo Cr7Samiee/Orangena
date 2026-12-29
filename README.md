@@ -186,7 +186,7 @@ git pull origin main
 ./scripts/build-iso.sh
 ```
 
-Wait for `[mkarchiso] INFO: Done!`. The ISO is written to `/home/arch/out/orangena-0.1-x86_64.iso`.
+Wait for `[mkarchiso] INFO: Done!`. The new ISO is written to `/home/arch/out/orangena-0.1-x86_64.iso`; any previous ISO/checksum in `~/out` is preserved first under `~/out/backups/<UTC-timestamp>/`. The build validates the profile (`visudo -cf`, live-user hook, packages, systemd targets) and verifies the finished ISO with `scripts/verify-live-iso.sh` before succeeding.
 
 > If the SSH IP changed after a WSL restart, check the Windows/WSL host gateway with `ip route` and use that address with port `2222`.
 
@@ -215,7 +215,9 @@ scp -P 2222 -i ~/.ssh/orangena_vm_ed25519 \
 
 Log in to the live desktop or run Archinstall to install to disk. First login runs `orangena-apply-theme.desktop`, which applies the global theme, icon theme, panels, and wallpaper automatically.
 
-The live ISO user is `orangena` (password `orangena`, passwordless `sudo`). For a fresh install, remove the ISO from the VM's optical drive before rebooting.
+The live ISO user is `orangena` (password `orangena`), created by the Archiso package-install hook `50-orangena-live-user.hook` with UID/GID 1000 and membership in `wheel`, `video`, `audio`, `input`, and `storage`. The sudoers drop-in is `/etc/sudoers.d/orangena` (mode `0440`, owned by `root:root`) and grants `%wheel ALL=(ALL:ALL) ALL` — `sudo` works with the live password, and no blanket `NOPASSWD` rules are installed. The live root account has the deliberately configured password `orangena` (`su -` works for administrative rescue).
+
+**Flatpak + Flathub:** `flatpak` is included in the ISO and KDE Discover's Flatpak backend is enabled by it. The Flathub system remote is preconfigured offline via `/usr/share/flatpak/remotes.d/flathub.flatpakrepo` (installed by `orangena-theme`), so after boot `flatpak remotes` lists `flathub` and Discover can browse/install Flathub applications once online. For a fresh install, remove the ISO from the VM's optical drive before rebooting.
 
 ### 5. Install to disk (Orangena Installer)
 
@@ -303,9 +305,9 @@ Launch Spotify, log in, play a song, and click the Island.
 
 #### Alternative: Spotify via Flatpak
 
+Flatpak is preinstalled in the ISO and the Flathub remote is preconfigured system-wide, so on a fresh ISO boot or installed system you only need:
+
 ```bash
-sudo pacman -S --needed flatpak playerctl
-flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
 flatpak install flathub com.spotify.Client
 ```
 

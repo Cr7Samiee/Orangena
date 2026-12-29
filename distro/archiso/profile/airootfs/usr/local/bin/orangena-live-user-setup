@@ -1,0 +1,58 @@
+#!/bin/sh
+# Create and configure the Orangena live user inside the Archiso build chroot.
+#
+# This is invoked by the 50-orangena-live-user.hook pacman PostTransaction
+# hook after base/shadow and systemd-sysusers have populated /etc/passwd and
+# /etc/group. The hook is tagged "remove from airootfs" so releng's zzzz99
+# hook deletes it from the finished live image; only the generated account,
+# group memberships, password hashes and home ownership remain in the live
+# environment.
+set -eu
+
+LIVE_USER="orangena"
+LIVE_PASSWORD="orangena"
+ROOT_PASSWORD="orangena"
+LIVE_GROUPS="wheel video audio input storage"
+
+# Ensure standard supplementary groups exist even if a future Archiso profile
+# stops shipping the usual sysusers definitions for them.
+for grp in $LIVE_GROUPS; do
+    if ! getent group "$grp" >/dev/null 2>&1; then
+        groupadd --system "$grp"
+    fi
+done
+
+# The airootfs overlay already contains /home/orangena with Orangena desktop
+# defaults; preserve it when the account is created.
+if ! id -u "$LIVE_USER" >/dev/null 2>&1; then
+    if [ -d "/home/$LIVE_USER" ]; then
+        useradd -u 1000 -U -M -d "/home/$LIVE_USER" -s /bin/bash \
+            -c "Orangena Live User" "$LIVE_USER"
+    else
+        useradd -u 1000 -U -m -d "/home/$LIVE_USER" -s /bin/bash \
+            -c "Orangena Live User" "$LIVE_USER"
+    fi
+fi
+
+# Explicitly add all required supplementary groups (idempotent).
+for grp in $LIVE_GROUPS; do
+    usermod -aG "$grp" "$LIVE_USER"
+done
+
+# Deliberately configured credentials for the live medium.
+# The target system created by orangena-installer has its own credentials.
+printf '%s:%s\n' "$LIVE_USER" "$LIVE_PASSWORD" | chpasswd
+printf 'root:%s\n' "$ROOT_PASSWORD" | chpasswd
+
+# Fix home directory ownership/access.
+chown -R "$LIVE_USER:$LIVE_USER" "/home/$LIVE_USER"
+chmod 0750 "/home/$LIVE_USER"
+
+# Enforce secure sudoers drop-in ownership and permissions.
+if [ -f /etc/sudoers.d/orangena ]; then
+    chown root:root /etc/sudoers.d/orangena
+    chmod 0440 /etc/sudoers.d/orangena
+    if command -v visudo >/dev/null 2>&1; then
+        visudo -cf /etc/sudoers.d/orangena >/dev/null
+    fi
+fi

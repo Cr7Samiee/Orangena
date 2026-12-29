@@ -134,6 +134,7 @@
     "orangena-monitor",
     "orangena-privacy",
     "playerctl",
+    "flatpak",
     "snapper",
     "grub-btrfs",
     "inotify-tools",

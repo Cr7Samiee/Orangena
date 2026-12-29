@@ -1,0 +1,16 @@
+# remove from airootfs!
+# Archiso-supported live-user creation: runs during image build after
+# package installation has created the standard groups (systemd-sysusers
+# hook 20-systemd-sysusers.hook). Releng's zzzz99 removal hook deletes this
+# hook from the finished ISO so it is never run on an installed system.
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = base
+
+[Action]
+Description = Creating Orangena live user, wheel membership and password...
+When = PostTransaction
+Depends = shadow
+Exec = /usr/local/bin/orangena-live-user-setup

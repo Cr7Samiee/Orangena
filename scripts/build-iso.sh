@@ -71,14 +71,15 @@ Server = file://$LOCAL_REPO
 EOF
 fi
 
-# Remove installed-system duplicates from airootfs — these must come from packages,
-# not from the live-media overlay (distro/README.md rule #1).
-rm -f "$REPO_ROOT/distro/archiso/profile/airootfs/etc/skel/.config/kdeglobals"
-rm -f "$REPO_ROOT/distro/archiso/profile/airootfs/etc/skel/.config/autostart/orangena-apply-theme.desktop"
-rm -f "$REPO_ROOT/distro/archiso/profile/airootfs/etc/sddm.conf.d/orangena.conf"
-
 # Copy airootfs overlays and boot branding (GRUB + Plymouth)
 cp -a "$REPO_ROOT/distro/archiso/profile/airootfs/." "$PROFILE_DIR/airootfs/"
+
+# Remove installed-system duplicates from the profile copy — these must come from
+# packages, not from the live-media overlay (distro/README.md rule #1).
+# Operate only on $PROFILE_DIR so the git working tree is never mutated.
+rm -f "$PROFILE_DIR/airootfs/etc/skel/.config/kdeglobals"
+rm -f "$PROFILE_DIR/airootfs/etc/skel/.config/autostart/orangena-apply-theme.desktop"
+rm -f "$PROFILE_DIR/airootfs/etc/sddm.conf.d/orangena.conf"
 
 # Remove releng tty1 autologin so it does not conflict with SDDM
 rm -f "$PROFILE_DIR/airootfs/etc/systemd/system/getty@tty1.service.d/autologin.conf"
@@ -95,26 +96,18 @@ elif [ -f "$PROFILE_DIR/airootfs/etc/mkinitcpio.conf" ]; then
     fi
 fi
 
-# Create live user 'orangena' (password: orangena) with sudo access for SDDM/Plasma
-if ! grep -q '^orangena:' "$PROFILE_DIR/airootfs/etc/passwd" 2>/dev/null; then
-    echo 'orangena:x:1000:1000:Orangena Live User:/home/orangena:/bin/bash' >> "$PROFILE_DIR/airootfs/etc/passwd"
-fi
-if ! grep -q '^orangena:' "$PROFILE_DIR/airootfs/etc/group" 2>/dev/null; then
-    echo 'orangena:x:1000:' >> "$PROFILE_DIR/airootfs/etc/group"
-fi
-for grp in wheel video audio input storage; do
-    if grep -q "^${grp}:" "$PROFILE_DIR/airootfs/etc/group" 2>/dev/null; then
-        sed -i "/^${grp}:/ { /orangena/! s/\$/orangena/; s/:orangena$/:orangena/; s/\([^:]\)orangena$/\1,orangena/ }" "$PROFILE_DIR/airootfs/etc/group"
-    fi
-done
-if ! grep -q '^orangena:' "$PROFILE_DIR/airootfs/etc/shadow" 2>/dev/null; then
-    ORANGENA_HASH="$(openssl passwd -6 'orangena')"
-    echo "orangena:${ORANGENA_HASH}:19800:0:99999:7:::" >> "$PROFILE_DIR/airootfs/etc/shadow"
-fi
-if [ -f "$PROFILE_DIR/airootfs/etc/gshadow" ] && ! grep -q '^orangena:' "$PROFILE_DIR/airootfs/etc/gshadow" 2>/dev/null; then
-    echo 'orangena:!::' >> "$PROFILE_DIR/airootfs/etc/gshadow"
-fi
-mkdir -p "$PROFILE_DIR/airootfs/home/orangena/.config/autostart" "$PROFILE_DIR/airootfs/etc/sudoers.d"
+# Live user 'orangena' is created by the Archiso-supported pacman hook
+# airootfs/etc/pacman.d/hooks/50-orangena-live-user.hook, which runs as a
+# PostTransaction hook after base/shadow/systemd-sysusers have created the
+# standard groups during package installation. The hook calls
+# /usr/local/bin/orangena-live-user-setup to create the user with UID 1000,
+# add it to wheel/video/audio/input/storage, set the live + root passwords
+# and enforce the sudoers permissions.
+#
+# Do not append to /etc/passwd, /etc/group or /etc/shadow here: airootfs is
+# copied *before* packages are installed, so those files do not yet contain
+# wheel/video/etc. when this script runs.
+mkdir -p "$PROFILE_DIR/airootfs/home/orangena/.config/autostart"
 cat > "$PROFILE_DIR/airootfs/home/orangena/.config/autostart/orangena-apply-theme.desktop" <<'EOF'
 [Desktop Entry]
 Type=Application
@@ -123,13 +116,10 @@ Exec=sh -c 'if [ ! -f "$HOME/.config/.orangena-themed" ]; then plasma-apply-look
 OnlyShowIn=KDE;
 X-KDE-autostart-phase=1
 EOF
-cat > "$PROFILE_DIR/airootfs/etc/sudoers.d/orangena" <<'EOF'
-orangena ALL=(ALL:ALL) NOPASSWD: ALL
-%wheel ALL=(ALL:ALL) NOPASSWD: ALL
-EOF
-chmod 0440 "$PROFILE_DIR/airootfs/etc/sudoers.d/orangena"
-if [ -f "$PROFILE_DIR/profiledef.sh" ] && ! grep -q '"/home/orangena"' "$PROFILE_DIR/profiledef.sh"; then
-    sed -i 's|^file_permissions=(|file_permissions=(\n  ["/home/orangena"]="1000:1000:0750"\n  ["/home/orangena/.config"]="1000:1000:0750"\n  ["/home/orangena/.config/autostart"]="1000:1000:0750"\n  ["/etc/sudoers.d/orangena"]="0:0:0440"|' "$PROFILE_DIR/profiledef.sh"
+
+# Ensure static live-user assets have correct ownership/permissions inside the ISO.
+if [ -f "$PROFILE_DIR/profiledef.sh" ] && ! grep -q '"/etc/sudoers.d/orangena"' "$PROFILE_DIR/profiledef.sh"; then
+    sed -i 's|^file_permissions=(|file_permissions=(\n  ["/home/orangena"]="1000:1000:0750"\n  ["/home/orangena/.config"]="1000:1000:0750"\n  ["/home/orangena/.config/autostart"]="1000:1000:0750"\n  ["/etc/sudoers.d/orangena"]="0:0:0440"\n  ["/usr/local/bin/orangena-live-user-setup"]="0:0:0755"|' "$PROFILE_DIR/profiledef.sh"
 fi
 
 # Ensure UEFI systemd-boot entries include Plymouth splash + nomodeset for VirtualBox/Hyper-V compatibility
@@ -196,9 +186,69 @@ if [ -f "$PROFILE_DIR/profiledef.sh" ]; then
     sed -i 's/^iso_version=.*/iso_version="0.1"/' "$PROFILE_DIR/profiledef.sh"
 fi
 
-echo "=== 4. Building ISO with mkarchiso ==="
+echo "=== 4. Validating Archiso profile ==="
+LIVE_SETUP="$PROFILE_DIR/airootfs/usr/local/bin/orangena-live-user-setup"
+LIVE_HOOK="$PROFILE_DIR/airootfs/etc/pacman.d/hooks/50-orangena-live-user.hook"
+LIVE_SUDOERS="$PROFILE_DIR/airootfs/etc/sudoers.d/orangena"
+for required in "$LIVE_SETUP" "$LIVE_HOOK" "$LIVE_SUDOERS"; do
+    if [ ! -f "$required" ]; then
+        echo "ERROR: missing required live-media file: $required" >&2
+        exit 1
+    fi
+done
+sh -n "$LIVE_SETUP"
+grep -q '^%wheel ALL=(ALL:ALL) ALL$' "$LIVE_SUDOERS"
+if grep -q 'NOPASSWD' "$LIVE_SUDOERS"; then
+    echo "ERROR: NOPASSWD rule found in live sudoers drop-in" >&2
+    exit 1
+fi
+if command -v visudo >/dev/null 2>&1; then
+    visudo -cf "$LIVE_SUDOERS"
+else
+    echo "WARNING: visudo not found; basic sudoers content checks only"
+fi
+grep -q '^Exec = /usr/local/bin/orangena-live-user-setup$' "$LIVE_HOOK"
+grep -q '^Depends = shadow$' "$LIVE_HOOK"
+grep -q '^Target = base$' "$LIVE_HOOK"
+grep -q '^# remove from airootfs!' "$LIVE_HOOK"
+grep -q '^flatpak$' "$PROFILE_DIR/packages.x86_64"
+grep -q '^discover$' "$PROFILE_DIR/packages.x86_64"
+if [ ! -f "$REPO_ROOT/desktop/theme/flatpak/flathub.flatpakrepo" ]; then
+    echo "ERROR: Flathub remote file missing from orangena-theme source" >&2
+    exit 1
+fi
+grep -q '^\[Flatpak Repo\]$' "$REPO_ROOT/desktop/theme/flatpak/flathub.flatpakrepo"
+grep -q '^Url=https://dl.flathub.org/repo/$' "$REPO_ROOT/desktop/theme/flatpak/flathub.flatpakrepo"
+
+# systemd: the live desktop target must reach the SDDM display manager.
+if [ -L "$PROFILE_DIR/airootfs/etc/systemd/system/default.target" ]; then
+    [ "$(readlink "$PROFILE_DIR/airootfs/etc/systemd/system/default.target")" = "/usr/lib/systemd/system/graphical.target" ] \
+        || { echo "ERROR: default.target does not point to graphical.target" >&2; exit 1; }
+fi
+if [ -L "$PROFILE_DIR/airootfs/etc/systemd/system/display-manager.service" ]; then
+    [ "$(readlink "$PROFILE_DIR/airootfs/etc/systemd/system/display-manager.service")" = "/usr/lib/systemd/system/sddm.service" ] \
+        || { echo "ERROR: display-manager.service does not point to sddm.service" >&2; exit 1; }
+fi
+echo "Profile validation passed."
+
+echo "=== 5. Preserving previous ISO(s) ==="
+BACKUP_DIR="$OUT_DIR/backups/$(date -u +%Y%m%dT%H%M%SZ)"
+shopt -s nullglob
+previous_iso=("$OUT_DIR"/orangena-*.iso "$OUT_DIR"/orangena-*.iso.sha256)
+if [ ${#previous_iso[@]} -gt 0 ]; then
+    mkdir -p "$BACKUP_DIR"
+    mv "${previous_iso[@]}" "$BACKUP_DIR/"
+    echo "Previous ISO(s) preserved in $BACKUP_DIR"
+fi
+shopt -u nullglob
+
+echo "=== 6. Building ISO with mkarchiso ==="
 sudo mkarchiso -v -w "$WORK_DIR/work" -o "$OUT_DIR" "$PROFILE_DIR"
 
-echo "=== 5. Generating SHA-256 checksum ==="
-(cd "$OUT_DIR" && sha256sum *.iso > orangena-0.1-x86_64.iso.sha256)
+echo "=== 7. Generating SHA-256 checksum ==="
+(cd "$OUT_DIR" && sha256sum orangena-0.1-x86_64.iso > orangena-0.1-x86_64.iso.sha256)
+
+echo "=== 8. Verifying live ISO configuration ==="
+"$REPO_ROOT/scripts/verify-live-iso.sh" "$OUT_DIR/orangena-0.1-x86_64.iso"
+
 ls -lh "$OUT_DIR"

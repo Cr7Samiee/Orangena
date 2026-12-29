@@ -1,0 +1,5 @@
+# Orangena live ISO sudo policy.
+# Members of wheel (the live orangena user is added by the Archiso
+# package-install hook) may administer the live system after authenticating
+# with their own password. No blanket NOPASSWD rules are granted.
+%wheel ALL=(ALL:ALL) ALL
