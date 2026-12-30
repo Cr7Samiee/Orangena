@@ -62,6 +62,11 @@ ollama
 # Media controls for Orangena Island (MPRIS)
 playerctl
 
+# Pin virtual-package providers to avoid interactive pacman prompts during ISO build
+iptables
+pipewire-jack
+noto-fonts-emoji
+
 # Installer framework (used by orangena-installer CLI)
 archinstall
 

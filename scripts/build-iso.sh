@@ -243,10 +243,10 @@ fi
 shopt -u nullglob
 
 echo "=== 6. Building ISO with mkarchiso ==="
-# mkarchiso calls pacstrap, which prompts interactively for virtual package
-# providers (iptables/iptables-legacy, jack2/pipewire-jack, etc.). Pipe answers
-# so the build is fully non-interactive.
-printf '1\n1\n1\n1\n1\n1\n1\n1\n' | sudo mkarchiso -v -w "$WORK_DIR/work" -o "$OUT_DIR" "$PROFILE_DIR"
+# Virtual-package providers are pinned explicitly in packages.x86_64
+# (iptables, pipewire-jack, noto-fonts-emoji) so pacstrap runs fully
+# non-interactively without piped answers.
+sudo mkarchiso -v -w "$WORK_DIR/work" -o "$OUT_DIR" "$PROFILE_DIR"
 
 echo "=== 7. Generating SHA-256 checksum ==="
 (cd "$OUT_DIR" && sha256sum orangena-0.1-x86_64.iso > orangena-0.1-x86_64.iso.sha256)
